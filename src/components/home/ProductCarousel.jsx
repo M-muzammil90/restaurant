@@ -1,59 +1,70 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { useRef } from 'react'
-import ProductCard from './ProductCard'
+// src/components/home/ProductSlider.jsx
 
-export default function ProductCarousel({ products }) {
-  const sliderRef = useRef(null)
+import { useRef } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import ProductCard from "./ProductCard";
+
+const ProductCarousel = ({ products = [] }) => {
+  const sliderRef = useRef(null);
 
   const scroll = (direction) => {
-    if (!sliderRef.current) return
+    if (!sliderRef.current) return;
 
-    const amount = direction === 'next' ? 320 : -320
+    const amount = sliderRef.current.clientWidth * 0.85;
 
     sliderRef.current.scrollBy({
-      left: amount,
-      behavior: 'smooth',
-    })
+      left: direction === "left" ? -amount : amount,
+      behavior: "smooth",
+    });
+  };
+
+  if (!products.length) {
+    return (
+      <div className="rounded-2xl border border-dashed border-gray-200 bg-gray-50 px-6 py-10 text-center text-sm text-gray-400">
+        Products coming soon...
+      </div>
+    );
   }
 
   return (
-    <div className="relative group">
-      
-      {/* Left Button */}
+    <div className="relative">
+
+      {/* LEFT */}
       <button
         type="button"
-        onClick={() => scroll('prev')}
+        onClick={() => scroll("left")}
+        className="absolute left-0 top-1/2 z-20 hidden h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white text-[#ed1c24] shadow-lg ring-1 ring-gray-100 transition hover:scale-110 hover:bg-[#ed1c24] hover:text-white lg:flex"
         aria-label="Previous products"
-        className="absolute left-0 top-1/2 z-20 hidden -translate-y-1/2 -translate-x-1/2 h-10 w-10 items-center justify-center rounded-full bg-white shadow-lg border border-gray-100 text-gray-800 hover:bg-primary hover:text-white transition-all md:flex opacity-0 group-hover:opacity-100"
       >
-        <ChevronLeft size={20} />
+        <ChevronLeft size={21} />
       </button>
 
-      {/* Products */}
+      {/* SLIDER */}
       <div
         ref={sliderRef}
-        className="flex gap-4 overflow-x-auto scroll-smooth pb-4 scrollbar-hide snap-x snap-mandatory"
+        className="flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth px-1 pb-4 scrollbar-hide sm:gap-4 lg:gap-5"
       >
         {products.map((product) => (
           <div
             key={product.id}
-            className="min-w-[220px] sm:min-w-[240px] lg:min-w-[260px] snap-start"
+            className="w-[72%] shrink-0 snap-start sm:w-[47%] md:w-[31.5%] lg:w-[23.5%]"
           >
             <ProductCard product={product} />
           </div>
         ))}
       </div>
 
-      {/* Right Button */}
+      {/* RIGHT */}
       <button
         type="button"
-        onClick={() => scroll('next')}
+        onClick={() => scroll("right")}
+        className="absolute right-0 top-1/2 z-20 hidden h-11 w-11 translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white text-[#ed1c24] shadow-lg ring-1 ring-gray-100 transition hover:scale-110 hover:bg-[#ed1c24] hover:text-white lg:flex"
         aria-label="Next products"
-        className="absolute right-0 top-1/2 z-20 hidden -translate-y-1/2 translate-x-1/2 h-10 w-10 items-center justify-center rounded-full bg-white shadow-lg border border-gray-100 text-gray-800 hover:bg-primary hover:text-white transition-all md:flex opacity-0 group-hover:opacity-100"
       >
-        <ChevronRight size={20} />
+        <ChevronRight size={21} />
       </button>
-
     </div>
-  )
-}
+  );
+};
+
+export default ProductCarousel;

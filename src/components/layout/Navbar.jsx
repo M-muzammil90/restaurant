@@ -1,179 +1,585 @@
-// ─── Navbar ───────────────────────────────────────────────────────────────────
-import { useState, useEffect, useRef } from 'react'
-import { Link, NavLink, useNavigate } from 'react-router-dom'
-import { ShoppingCart, Search, Menu, X, User, LogOut, ChevronDown, Heart } from 'lucide-react'
-import { NAV_LINKS, BRAND } from '../../constants'
-import { useCart } from '../../context/CartContext'
-import { useAuth } from '../../context/AuthContext'
-import Button from '../common/Button'
-import { SearchBar } from '../forms/FormComponents'
+import { useEffect, useRef, useState } from "react";
+import {
+  ShoppingCart,
+  Search,
+  Menu,
+  X,
+  User,
+  LogOut,
+  ChevronDown,
+  Heart,
+  Phone,
+  Clock,
+  Utensils,
+  Star,
+  MapPin,
+  ChevronRight,
+} from "lucide-react";
+import { Link, NavLink, useNavigate } from "react-router-dom";
 
-export default function Navbar() {
-  const [scrolled,      setScrolled]      = useState(false)
-  const [menuOpen,      setMenuOpen]      = useState(false)
-  const [searchOpen,    setSearchOpen]    = useState(false)
-  const [searchQuery,   setSearchQuery]   = useState('')
-  const [profileOpen,   setProfileOpen]   = useState(false)
-  const { itemCount } = useCart()
-  const { user, logout, isAuthenticated } = useAuth()
-  const navigate = useNavigate()
-  const profileRef = useRef(null)
+import { NAV_LINKS } from "../../constants";
+import { useCart } from "../../context/CartContext";
+import { useAuth } from "../../context/AuthContext";
 
-  // Scroll state
+const Navbar = () => {
+  const [scrolled, setScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [profileOpen, setProfileOpen] = useState(false);
+
+  const { itemCount } = useCart();
+  const { user, logout, isAuthenticated } = useAuth();
+
+  const navigate = useNavigate();
+  const profileRef = useRef(null);
+
+  /* ==========================================================
+     SCROLL
+  ========================================================== */
   useEffect(() => {
-    const handler = () => setScrolled(window.scrollY > 40)
-    window.addEventListener('scroll', handler, { passive: true })
-    return () => window.removeEventListener('scroll', handler)
-  }, [])
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 20);
+    };
 
-  // Close profile dropdown on outside click
+    window.addEventListener("scroll", handleScroll, { passive: true });
+
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+    };
+  }, []);
+
+  /* ==========================================================
+     CLOSE PROFILE WHEN CLICKING OUTSIDE
+  ========================================================== */
   useEffect(() => {
-    const handler = (e) => {
-      if (profileRef.current && !profileRef.current.contains(e.target))
-        setProfileOpen(false)
+    const handleOutsideClick = (event) => {
+      if (
+        profileRef.current &&
+        !profileRef.current.contains(event.target)
+      ) {
+        setProfileOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleOutsideClick);
+
+    return () => {
+      document.removeEventListener("mousedown", handleOutsideClick);
+    };
+  }, []);
+
+  /* ==========================================================
+     LOCK BODY SCROLL
+  ========================================================== */
+  useEffect(() => {
+    if (menuOpen || searchOpen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
     }
-    document.addEventListener('mousedown', handler)
-    return () => document.removeEventListener('mousedown', handler)
-  }, [])
 
-  // Lock body scroll when mobile menu open
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [menuOpen, searchOpen]);
+
+  /* ==========================================================
+     ESC KEY
+  ========================================================== */
   useEffect(() => {
-    document.body.style.overflow = menuOpen ? 'hidden' : ''
-    return () => { document.body.style.overflow = '' }
-  }, [menuOpen])
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+        setSearchOpen(false);
+        setProfileOpen(false);
+      }
+    };
 
-  const handleSearch = (e) => {
-    e.preventDefault()
-    if (searchQuery.trim()) {
-      navigate(`/menu?q=${encodeURIComponent(searchQuery.trim())}`)
-      setSearchQuery('')
-      setSearchOpen(false)
-    }
-  }
+    document.addEventListener("keydown", handleKeyDown);
 
-  const activeLinkCls = ({ isActive }) =>
-    `text-sm font-medium transition-smooth px-1 pb-0.5 border-b-2 ${
-      isActive
-        ? 'text-primary border-primary'
-        : 'text-current border-transparent hover:text-primary hover:border-primary/40'
-    }`
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, []);
+
+  /* ==========================================================
+     SEARCH
+  ========================================================== */
+  const handleSearch = (event) => {
+    event.preventDefault();
+
+    const query = searchQuery.trim();
+
+    if (!query) return;
+
+    navigate(`/menu?q=${encodeURIComponent(query)}`);
+
+    setSearchQuery("");
+    setSearchOpen(false);
+  };
+
+  /* ==========================================================
+     MOBILE MENU CLOSE
+  ========================================================== */
+  const closeMobileMenu = () => {
+    setMenuOpen(false);
+  };
 
   return (
     <>
-      {/* Main navbar */}
-      <header
-        className={`fixed top-0 left-0 right-0 z-[100] transition-all duration-400 ${
-          scrolled
-            ? 'bg-secondary/97 backdrop-blur-md shadow-lg'
-            : 'bg-gradient-to-b from-secondary/80 to-transparent'
-        }`}
+      {/* ======================================================
+          TOP INFO BAR
+      ======================================================= */}
+      <div
+        className={`
+          hidden
+          lg:block
+          fixed
+          left-0
+          right-0
+          top-0
+          z-[110]
+          transition-all
+          duration-300
+          ${
+            scrolled
+              ? "-translate-y-full opacity-0 pointer-events-none"
+              : "translate-y-0 opacity-100"
+          }
+        `}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16 lg:h-20">
-            {/* ── Logo ── */}
+        <div className="border-b border-[#7d1a1f]/20 bg-[#8f1117]">
+          <div className="mx-auto flex h-9 max-w-[1500px] items-center justify-between px-6 xl:px-8">
+            {/* Left */}
+            <div className="flex items-center gap-6 text-[11px] font-medium text-white/80">
+              <span className="flex items-center gap-1.5">
+                <Utensils
+                  size={12}
+                  className="text-[#f2b705]"
+                />
+                Authentic Pakistani Cuisine
+              </span>
+
+              <span className="h-3 w-px bg-white/15" />
+
+              <span className="flex items-center gap-1.5">
+                <Clock
+                  size={12}
+                  className="text-[#f2b705]"
+                />
+                Open Daily • 11:00 AM – 12:00 AM
+              </span>
+            </div>
+
+            {/* Right */}
+            <div className="flex items-center gap-5 text-[11px] font-medium text-white/80">
+              <span className="flex items-center gap-1">
+                <Star
+                  size={12}
+                  className="fill-[#f2b705] text-[#f2b705]"
+                />
+                <Star
+                  size={12}
+                  className="fill-[#f2b705] text-[#f2b705]"
+                />
+                <Star
+                  size={12}
+                  className="fill-[#f2b705] text-[#f2b705]"
+                />
+                <Star
+                  size={12}
+                  className="fill-[#f2b705] text-[#f2b705]"
+                />
+                <Star
+                  size={12}
+                  className="text-white/30"
+                />
+                <span className="ml-1 text-white/85">
+                  4.8 / 5
+                </span>
+              </span>
+
+              <span className="h-3 w-px bg-white/15" />
+
+              <a
+                href="tel:111666111"
+                className="flex items-center gap-1.5 transition hover:text-[#f2b705]"
+              >
+                <Phone size={12} />
+                111-666-111
+              </a>
+
+              <span className="h-3 w-px bg-white/15" />
+
+              <span className="flex items-center gap-1.5">
+                <MapPin size={12} />
+                Gulberg, Lahore
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* ======================================================
+          MAIN NAVBAR
+      ======================================================= */}
+      <header
+        className={`
+          fixed
+          left-0
+          right-0
+          z-[100]
+          transition-all
+          duration-300
+          ${
+            scrolled
+              ? "top-0 border-b border-gray-200/80 bg-white/95 shadow-[0_4px_24px_rgba(0,0,0,0.08)] backdrop-blur-xl lg:h-[76px]"
+              : "top-0 bg-white lg:top-9 lg:h-[84px]"
+          }
+        `}
+      >
+        <div className="mx-auto h-full max-w-[1500px] px-4 sm:px-6 lg:px-8">
+          <div className="flex h-full items-center justify-between gap-5">
+            {/* ==================================================
+                LOGO
+            =================================================== */}
             <Link
               to="/"
-              className="flex items-center gap-2.5 shrink-0"
-              aria-label="Lahori Darbar — Home"
+              onClick={closeMobileMenu}
+              className="group flex shrink-0 items-center gap-2.5"
             >
-              <div className="w-9 h-9 lg:w-11 lg:h-11 rounded-xl bg-primary flex items-center justify-center text-white font-display font-bold text-base lg:text-lg">
-                LD
+              <div className="relative">
+                <div
+                  className="
+                    absolute
+                    inset-0
+                    rounded-[14px]
+                    bg-[#ed1c24]/20
+                    blur-xl
+                    opacity-0
+                    transition
+                    duration-300
+                    group-hover:opacity-100
+                  "
+                />
+
+                <div
+                  className="
+                    relative
+                    flex
+                    h-10
+                    w-10
+                    items-center
+                    justify-center
+                    rounded-[13px]
+                    bg-[#ed1c24]
+                    shadow-[0_7px_18px_rgba(237,28,36,0.22)]
+                    transition
+                    duration-300
+                    group-hover:scale-105
+                  "
+                >
+                  <span className="font-poppins text-sm font-black tracking-tight text-white">
+                    LD
+                  </span>
+                </div>
               </div>
+
               <div className="hidden sm:block">
-                <p className="text-white font-display font-bold text-base lg:text-xl leading-none">
+                <p className="font-poppins text-[17px] font-extrabold leading-none tracking-[-0.3px] text-[#171717]">
                   Lahori Darbar
                 </p>
-                <p className="text-white/50 text-[10px] tracking-widest uppercase leading-none mt-0.5">
-                  Authentic Pakistani Cuisine
-                </p>
+
+                <span className="mt-1 block font-poppins text-[8px] font-semibold uppercase tracking-[0.23em] text-[#c8922a]">
+                  Premium Dining
+                </span>
               </div>
             </Link>
 
-            {/* ── Desktop Nav Links ── */}
-            <nav className="hidden lg:flex items-center gap-6 text-white" aria-label="Main navigation">
-              {NAV_LINKS.map((link) => (
-                <NavLink key={link.path} to={link.path} end={link.path === '/'} className={activeLinkCls}>
-                  {link.label}
-                </NavLink>
-              ))}
+            {/* ==================================================
+                DESKTOP NAV
+            =================================================== */}
+            <nav className="hidden items-center lg:flex">
+              <div className="flex items-center rounded-2xl border border-gray-100 bg-[#fafafa] p-1">
+                {NAV_LINKS.map((link) => (
+                  <NavLink
+                    key={link.path}
+                    to={link.path}
+                    end={link.path === "/"}
+                    className={({ isActive }) =>
+                      `
+                        relative
+                        rounded-xl
+                        px-3.5
+                        py-2.5
+                        font-poppins
+                        text-[12px]
+                        font-semibold
+                        transition-all
+                        duration-200
+                        xl:px-4
+                        ${
+                          isActive
+                            ? "bg-white text-[#ed1c24] shadow-sm"
+                            : "text-gray-600 hover:bg-white hover:text-[#ed1c24]"
+                        }
+                      `
+                    }
+                  >
+                    {link.label}
+                  </NavLink>
+                ))}
+              </div>
             </nav>
 
-            {/* ── Desktop Actions ── */}
-            <div className="flex items-center gap-2 lg:gap-3">
+            {/* ==================================================
+                ACTIONS
+            =================================================== */}
+            <div className="flex items-center gap-1">
               {/* Search */}
               <button
+                type="button"
                 onClick={() => setSearchOpen(true)}
-                aria-label="Open search"
-                className="p-2 text-white/80 hover:text-white transition-smooth hover:bg-white/10 rounded-lg"
+                className="
+                  flex
+                  h-10
+                  w-10
+                  items-center
+                  justify-center
+                  rounded-xl
+                  text-gray-600
+                  transition
+                  hover:bg-[#fff5f5]
+                  hover:text-[#ed1c24]
+                "
+                aria-label="Search"
               >
-                <Search size={20} />
+                <Search size={19} />
               </button>
 
-              {/* Wishlist (desktop) */}
+              {/* Wishlist */}
               <Link
                 to="/profile/wishlist"
+                className="
+                  hidden
+                  h-10
+                  w-10
+                  items-center
+                  justify-center
+                  rounded-xl
+                  text-gray-600
+                  transition
+                  hover:bg-[#fff5f5]
+                  hover:text-[#ed1c24]
+                  md:flex
+                "
                 aria-label="Wishlist"
-                className="hidden md:flex p-2 text-white/80 hover:text-white transition-smooth hover:bg-white/10 rounded-lg"
               >
-                <Heart size={20} />
+                <Heart size={19} />
               </Link>
 
               {/* Cart */}
               <Link
                 to="/cart"
-                aria-label={`Cart — ${itemCount} item${itemCount !== 1 ? 's' : ''}`}
-                className="relative p-2 text-white/80 hover:text-white transition-smooth hover:bg-white/10 rounded-lg"
+                className="
+                  relative
+                  flex
+                  h-10
+                  w-10
+                  items-center
+                  justify-center
+                  rounded-xl
+                  text-gray-600
+                  transition
+                  hover:bg-[#fff5f5]
+                  hover:text-[#ed1c24]
+                "
+                aria-label="Shopping cart"
               >
-                <ShoppingCart size={20} />
+                <ShoppingCart size={19} />
+
                 {itemCount > 0 && (
-                  <span className="absolute -top-0.5 -right-0.5 w-5 h-5 rounded-full bg-primary text-white text-[10px] font-bold flex items-center justify-center leading-none">
-                    {itemCount > 99 ? '99+' : itemCount}
+                  <span
+                    className="
+                      absolute
+                      -right-1
+                      -top-1
+                      flex
+                      min-h-[18px]
+                      min-w-[18px]
+                      items-center
+                      justify-center
+                      rounded-full
+                      bg-[#ed1c24]
+                      px-1
+                      font-poppins
+                      text-[9px]
+                      font-bold
+                      text-white
+                      shadow-md
+                    "
+                  >
+                    {itemCount > 99 ? "99+" : itemCount}
                   </span>
                 )}
               </Link>
 
-              {/* Auth */}
+              {/* Profile */}
               {isAuthenticated ? (
-                <div className="relative hidden md:block" ref={profileRef}>
+                <div
+                  className="relative hidden md:block"
+                  ref={profileRef}
+                >
                   <button
-                    onClick={() => setProfileOpen(!profileOpen)}
-                    aria-expanded={profileOpen}
-                    aria-haspopup="true"
-                    className="flex items-center gap-2 px-3 py-2 rounded-lg text-white/80 hover:text-white hover:bg-white/10 transition-smooth text-sm font-medium"
+                    type="button"
+                    onClick={() =>
+                      setProfileOpen((prev) => !prev)
+                    }
+                    className="
+                      flex
+                      items-center
+                      gap-2
+                      rounded-xl
+                      px-2
+                      py-1.5
+                      transition
+                      hover:bg-gray-50
+                    "
                   >
-                    <div className="w-7 h-7 rounded-full bg-primary flex items-center justify-center text-white text-xs font-bold">
-                      {user?.name?.charAt(0).toUpperCase()}
+                    <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#fff1f1] text-sm font-bold text-[#ed1c24]">
+                      {user?.name?.charAt(0)?.toUpperCase() || "U"}
                     </div>
-                    <span className="max-w-[80px] truncate">{user?.name?.split(' ')[0]}</span>
-                    <ChevronDown size={14} className={`transition-transform ${profileOpen ? 'rotate-180' : ''}`} />
+
+                    <div className="hidden xl:block text-left">
+                      <p className="max-w-[90px] truncate font-poppins text-xs font-bold text-[#171717]">
+                        {user?.name?.split(" ")[0]}
+                      </p>
+
+                      <span className="font-poppins text-[9px] font-medium text-gray-400">
+                        My Account
+                      </span>
+                    </div>
+
+                    <ChevronDown
+                      size={14}
+                      className={`
+                        text-gray-400
+                        transition-transform
+                        ${
+                          profileOpen
+                            ? "rotate-180"
+                            : ""
+                        }
+                      `}
+                    />
                   </button>
+
+                  {/* Profile Dropdown */}
                   {profileOpen && (
-                    <div className="absolute right-0 top-full mt-2 w-52 bg-surface rounded-xl shadow-xl border border-border overflow-hidden animate-slide-down">
-                      <div className="px-4 py-3 border-b border-border">
-                        <p className="text-sm font-semibold text-secondary">{user?.name}</p>
-                        <p className="text-xs text-text-muted truncate">{user?.email}</p>
+                    <div
+                      className="
+                        absolute
+                        right-0
+                        top-[calc(100%+10px)]
+                        w-64
+                        overflow-hidden
+                        rounded-2xl
+                        border
+                        border-gray-100
+                        bg-white
+                        shadow-[0_16px_50px_rgba(0,0,0,0.14)]
+                      "
+                    >
+                      <div className="border-b border-gray-100 px-5 py-4">
+                        <p className="font-poppins text-sm font-bold text-[#171717]">
+                          {user?.name}
+                        </p>
+
+                        <p className="mt-0.5 truncate font-poppins text-[10px] text-gray-400">
+                          {user?.email}
+                        </p>
                       </div>
-                      {[
-                        { to: '/profile',              label: 'My Profile' },
-                        { to: '/profile/orders',       label: 'My Orders' },
-                        { to: '/profile/reservations', label: 'Reservations' },
-                        { to: '/profile/wishlist',     label: 'Wishlist' },
-                      ].map((item) => (
-                        <Link
-                          key={item.to}
-                          to={item.to}
-                          onClick={() => setProfileOpen(false)}
-                          className="flex items-center px-4 py-2.5 text-sm text-secondary hover:bg-surface-alt transition-smooth"
-                        >
-                          {item.label}
-                        </Link>
-                      ))}
-                      <div className="border-t border-border">
+
+                      <div className="p-2">
+                        {[
+                          {
+                            to: "/profile",
+                            label: "My Profile",
+                            icon: User,
+                          },
+                          {
+                            to: "/profile/orders",
+                            label: "My Orders",
+                            icon: ShoppingCart,
+                          },
+                          {
+                            to: "/profile/reservations",
+                            label: "Reservations",
+                            icon: Clock,
+                          },
+                          {
+                            to: "/profile/wishlist",
+                            label: "Wishlist",
+                            icon: Heart,
+                          },
+                        ].map((item) => {
+                          const Icon = item.icon;
+
+                          return (
+                            <Link
+                              key={item.to}
+                              to={item.to}
+                              onClick={() =>
+                                setProfileOpen(false)
+                              }
+                              className="
+                                flex
+                                items-center
+                                gap-3
+                                rounded-xl
+                                px-3
+                                py-2.5
+                                font-poppins
+                                text-xs
+                                font-semibold
+                                text-gray-600
+                                transition
+                                hover:bg-[#fff5f5]
+                                hover:text-[#ed1c24]
+                              "
+                            >
+                              <Icon size={15} />
+                              {item.label}
+                            </Link>
+                          );
+                        })}
+                      </div>
+
+                      <div className="border-t border-gray-100 p-2">
                         <button
-                          onClick={() => { logout(); setProfileOpen(false) }}
-                          className="flex items-center gap-2 w-full px-4 py-2.5 text-sm text-error hover:bg-red-50 transition-smooth"
+                          type="button"
+                          onClick={() => {
+                            logout();
+                            setProfileOpen(false);
+                          }}
+                          className="
+                            flex
+                            w-full
+                            items-center
+                            gap-3
+                            rounded-xl
+                            px-3
+                            py-2.5
+                            font-poppins
+                            text-xs
+                            font-semibold
+                            text-red-500
+                            transition
+                            hover:bg-red-50
+                          "
                         >
-                          <LogOut size={14} />
+                          <LogOut size={15} />
                           Sign Out
                         </button>
                       </div>
@@ -183,89 +589,215 @@ export default function Navbar() {
               ) : (
                 <Link
                   to="/login"
-                  className="hidden md:flex items-center gap-1.5 px-3 py-2 rounded-lg text-white/80 hover:text-white hover:bg-white/10 transition-smooth text-sm font-medium"
+                  className="
+                    hidden
+                    items-center
+                    gap-2
+                    rounded-xl
+                    px-3
+                    py-2.5
+                    font-poppins
+                    text-xs
+                    font-bold
+                    text-gray-700
+                    transition
+                    hover:bg-[#fff5f5]
+                    hover:text-[#ed1c24]
+                    md:flex
+                  "
                 >
-                  <User size={16} />
+                  <User size={17} />
                   Login
                 </Link>
               )}
 
-              {/* Order Now (desktop) */}
-              <Button
-                variant="primary"
-                size="sm"
-                className="hidden lg:flex"
-                onClick={() => navigate('/menu')}
+              {/* Order */}
+              <button
+                type="button"
+                onClick={() => navigate("/menu")}
+                className="
+                  hidden
+                  items-center
+                  justify-center
+                  rounded-xl
+                  bg-[#ed1c24]
+                  px-5
+                  py-2.5
+                  font-poppins
+                  text-xs
+                  font-extrabold
+                  text-white
+                  shadow-[0_7px_18px_rgba(237,28,36,0.22)]
+                  transition-all
+                  duration-200
+                  hover:bg-[#c91017]
+                  hover:shadow-[0_10px_24px_rgba(237,28,36,0.28)]
+                  active:scale-[0.98]
+                  lg:flex
+                "
               >
                 Order Now
-              </Button>
+              </button>
 
-              {/* Hamburger */}
+              {/* Mobile Menu */}
               <button
-                onClick={() => setMenuOpen(!menuOpen)}
-                aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-                aria-expanded={menuOpen}
-                className="lg:hidden p-2 text-white/80 hover:text-white transition-smooth hover:bg-white/10 rounded-lg"
+                type="button"
+                onClick={() =>
+                  setMenuOpen((prev) => !prev)
+                }
+                className="
+                  ml-1
+                  flex
+                  h-10
+                  w-10
+                  items-center
+                  justify-center
+                  rounded-xl
+                  text-gray-700
+                  transition
+                  hover:bg-gray-100
+                  lg:hidden
+                "
+                aria-label="Open menu"
               >
-                {menuOpen ? <X size={22} /> : <Menu size={22} />}
+                {menuOpen ? (
+                  <X size={22} />
+                ) : (
+                  <Menu size={22} />
+                )}
               </button>
             </div>
           </div>
         </div>
       </header>
 
-      {/* ── Mobile Menu ── */}
+      {/* ======================================================
+          MOBILE DRAWER
+      ======================================================= */}
       {menuOpen && (
-        <div className="fixed inset-0 z-[99] lg:hidden">
-          {/* Backdrop */}
-          <div
-            className="absolute inset-0 bg-secondary/60 backdrop-blur-sm"
-            onClick={() => setMenuOpen(false)}
+        <div className="fixed inset-0 z-[130] lg:hidden">
+          {/* Overlay */}
+          <button
+            type="button"
+            className="absolute inset-0 bg-black/45 backdrop-blur-sm"
+            onClick={closeMobileMenu}
+            aria-label="Close menu"
           />
+
           {/* Drawer */}
-          <nav
-            className="absolute top-0 right-0 h-full w-72 max-w-[85vw] bg-secondary flex flex-col overflow-y-auto animate-slide-down"
-            aria-label="Mobile navigation"
+          <aside
+            className="
+              animate-slide-in-right
+              absolute
+              right-0
+              top-0
+              flex
+              h-full
+              w-[88%]
+              max-w-[390px]
+              flex-col
+              overflow-y-auto
+              bg-white
+              shadow-2xl
+            "
           >
-            {/* Header */}
-            <div className="flex items-center justify-between p-5 border-b border-white/10">
-              <Link to="/" onClick={() => setMenuOpen(false)} className="text-white font-display font-bold text-lg">
-                Lahori Darbar
+            {/* Drawer Header */}
+            <div className="flex items-center justify-between border-b border-gray-100 px-5 py-4">
+              <Link
+                to="/"
+                onClick={closeMobileMenu}
+                className="flex items-center gap-2.5"
+              >
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#ed1c24]">
+                  <span className="font-poppins text-sm font-black text-white">
+                    LD
+                  </span>
+                </div>
+
+                <div>
+                  <p className="font-poppins text-sm font-extrabold text-[#171717]">
+                    Lahori Darbar
+                  </p>
+                  <span className="font-poppins text-[8px] font-bold uppercase tracking-[0.2em] text-[#c8922a]">
+                    Premium Dining
+                  </span>
+                </div>
               </Link>
+
               <button
-                onClick={() => setMenuOpen(false)}
-                aria-label="Close menu"
-                className="p-2 text-white/70 hover:text-white rounded-lg"
+                type="button"
+                onClick={closeMobileMenu}
+                className="
+                  flex
+                  h-10
+                  w-10
+                  items-center
+                  justify-center
+                  rounded-xl
+                  bg-gray-50
+                  text-gray-600
+                  transition
+                  hover:bg-[#fff5f5]
+                  hover:text-[#ed1c24]
+                "
               >
                 <X size={20} />
               </button>
             </div>
 
-            {/* Auth on mobile */}
-            <div className="p-4 border-b border-white/10">
+            {/* User */}
+            <div className="border-b border-gray-100 px-5 py-5">
               {isAuthenticated ? (
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-white font-bold">
-                    {user?.name?.charAt(0).toUpperCase()}
+                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#fff1f1] text-lg font-black text-[#ed1c24]">
+                    {user?.name?.charAt(0)?.toUpperCase() || "U"}
                   </div>
-                  <div>
-                    <p className="text-sm font-semibold text-white">{user?.name}</p>
-                    <p className="text-xs text-white/50">{user?.email}</p>
+
+                  <div className="min-w-0">
+                    <p className="truncate font-poppins text-sm font-bold text-[#171717]">
+                      {user?.name}
+                    </p>
+
+                    <p className="truncate font-poppins text-[10px] text-gray-400">
+                      {user?.email}
+                    </p>
                   </div>
                 </div>
               ) : (
-                <div className="flex gap-2">
+                <div className="grid grid-cols-2 gap-2.5">
                   <Link
                     to="/login"
-                    onClick={() => setMenuOpen(false)}
-                    className="flex-1 px-4 py-2 text-center text-sm text-white border border-white/20 rounded-lg hover:bg-white/10"
+                    onClick={closeMobileMenu}
+                    className="
+                      rounded-xl
+                      border
+                      border-gray-200
+                      px-4
+                      py-3
+                      text-center
+                      font-poppins
+                      text-xs
+                      font-bold
+                      text-gray-700
+                    "
                   >
                     Login
                   </Link>
+
                   <Link
                     to="/register"
-                    onClick={() => setMenuOpen(false)}
-                    className="flex-1 px-4 py-2 text-center text-sm bg-primary text-white rounded-lg"
+                    onClick={closeMobileMenu}
+                    className="
+                      rounded-xl
+                      bg-[#ed1c24]
+                      px-4
+                      py-3
+                      text-center
+                      font-poppins
+                      text-xs
+                      font-bold
+                      text-white
+                    "
                   >
                     Register
                   </Link>
@@ -273,77 +805,362 @@ export default function Navbar() {
               )}
             </div>
 
-            {/* Nav links */}
-            <div className="flex-1 py-3">
+            {/* Mobile Links */}
+            <nav className="flex-1 px-3 py-4">
               {NAV_LINKS.map((link) => (
                 <NavLink
                   key={link.path}
                   to={link.path}
-                  end={link.path === '/'}
-                  onClick={() => setMenuOpen(false)}
+                  end={link.path === "/"}
+                  onClick={closeMobileMenu}
                   className={({ isActive }) =>
-                    `flex items-center px-6 py-3.5 text-sm font-medium transition-smooth ${
-                      isActive
-                        ? 'text-primary bg-primary/10 border-r-2 border-primary'
-                        : 'text-white/80 hover:text-white hover:bg-white/5'
-                    }`
+                    `
+                      mb-1
+                      flex
+                      items-center
+                      justify-between
+                      rounded-xl
+                      px-4
+                      py-3.5
+                      font-poppins
+                      text-sm
+                      font-semibold
+                      transition
+                      ${
+                        isActive
+                          ? "bg-[#fff1f1] text-[#ed1c24]"
+                          : "text-gray-700 hover:bg-gray-50"
+                      }
+                    `
                   }
                 >
-                  {link.label}
+                  {({ isActive }) => (
+                    <>
+                      <span>{link.label}</span>
+
+                      <ChevronRight
+                        size={16}
+                        className={
+                          isActive
+                            ? "text-[#ed1c24]"
+                            : "text-gray-300"
+                        }
+                      />
+                    </>
+                  )}
                 </NavLink>
               ))}
+
+              {/* Extra links */}
+              <Link
+                to="/profile/wishlist"
+                onClick={closeMobileMenu}
+                className="
+                  flex
+                  items-center
+                  justify-between
+                  rounded-xl
+                  px-4
+                  py-3.5
+                  font-poppins
+                  text-sm
+                  font-semibold
+                  text-gray-700
+                  transition
+                  hover:bg-gray-50
+                "
+              >
+                <span className="flex items-center gap-3">
+                  <Heart size={17} />
+                  Wishlist
+                </span>
+
+                <ChevronRight
+                  size={16}
+                  className="text-gray-300"
+                />
+              </Link>
+
+              <Link
+                to="/cart"
+                onClick={closeMobileMenu}
+                className="
+                  flex
+                  items-center
+                  justify-between
+                  rounded-xl
+                  px-4
+                  py-3.5
+                  font-poppins
+                  text-sm
+                  font-semibold
+                  text-gray-700
+                  transition
+                  hover:bg-gray-50
+                "
+              >
+                <span className="flex items-center gap-3">
+                  <ShoppingCart size={17} />
+                  Cart
+                </span>
+
+                {itemCount > 0 && (
+                  <span className="rounded-full bg-[#ed1c24] px-2 py-0.5 font-poppins text-[9px] font-bold text-white">
+                    {itemCount > 99 ? "99+" : itemCount}
+                  </span>
+                )}
+              </Link>
+            </nav>
+
+            {/* Info */}
+            <div className="border-t border-gray-100 bg-[#fafafa] px-5 py-4">
+              <div className="flex items-center justify-between">
+                <span className="flex items-center gap-1.5 font-poppins text-[10px] font-medium text-gray-500">
+                  <Clock
+                    size={12}
+                    className="text-[#c8922a]"
+                  />
+                  Open Daily
+                </span>
+
+                <a
+                  href="tel:111666111"
+                  className="flex items-center gap-1.5 font-poppins text-[10px] font-medium text-gray-500"
+                >
+                  <Phone
+                    size={12}
+                    className="text-[#c8922a]"
+                  />
+                  111-666-111
+                </a>
+              </div>
             </div>
 
             {/* CTA */}
-            <div className="p-4 border-t border-white/10 space-y-2">
+            <div className="space-y-2.5 border-t border-gray-100 p-5">
               <Link
                 to="/menu"
-                onClick={() => setMenuOpen(false)}
-                className="flex items-center justify-center w-full py-3 bg-primary text-white text-sm font-semibold rounded-xl"
+                onClick={closeMobileMenu}
+                className="
+                  flex
+                  w-full
+                  items-center
+                  justify-center
+                  rounded-xl
+                  bg-[#ed1c24]
+                  py-3.5
+                  font-poppins
+                  text-xs
+                  font-extrabold
+                  text-white
+                  shadow-[0_8px_20px_rgba(237,28,36,0.2)]
+                "
               >
                 Order Online
               </Link>
+
               <Link
                 to="/reservation"
-                onClick={() => setMenuOpen(false)}
-                className="flex items-center justify-center w-full py-3 border border-white/20 text-white text-sm font-medium rounded-xl hover:bg-white/5"
+                onClick={closeMobileMenu}
+                className="
+                  flex
+                  w-full
+                  items-center
+                  justify-center
+                  rounded-xl
+                  border
+                  border-gray-200
+                  py-3.5
+                  font-poppins
+                  text-xs
+                  font-bold
+                  text-gray-700
+                "
               >
                 Reserve a Table
               </Link>
+
               {isAuthenticated && (
                 <button
-                  onClick={() => { logout(); setMenuOpen(false) }}
-                  className="flex items-center justify-center gap-2 w-full py-3 text-red-400 text-sm"
+                  type="button"
+                  onClick={() => {
+                    logout();
+                    closeMobileMenu();
+                  }}
+                  className="
+                    flex
+                    w-full
+                    items-center
+                    justify-center
+                    gap-2
+                    rounded-xl
+                    py-3
+                    font-poppins
+                    text-xs
+                    font-bold
+                    text-red-500
+                    transition
+                    hover:bg-red-50
+                  "
                 >
                   <LogOut size={14} />
                   Sign Out
                 </button>
               )}
             </div>
-          </nav>
+          </aside>
         </div>
       )}
 
-      {/* ── Search Overlay ── */}
+      {/* ======================================================
+          SEARCH OVERLAY
+      ======================================================= */}
       {searchOpen && (
-        <div className="fixed inset-0 z-[150] flex items-start justify-center pt-24 px-4">
-          <div
-            className="absolute inset-0 bg-secondary/80 backdrop-blur-sm"
+        <div className="fixed inset-0 z-[200]">
+          {/* Overlay */}
+          <button
+            type="button"
             onClick={() => setSearchOpen(false)}
+            className="absolute inset-0 bg-[#171717]/60 backdrop-blur-md"
+            aria-label="Close search"
           />
-          <div className="relative w-full max-w-xl animate-scale-in">
-            <form onSubmit={handleSearch}>
-              <SearchBar
-                placeholder="Search for food, dishes, categories…"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                onClear={() => setSearchQuery('')}
-                className="shadow-xl"
-              />
+
+          {/* Search box */}
+          <div className="relative mx-auto w-full max-w-2xl px-4 pt-24 sm:pt-28">
+            <form
+              onSubmit={handleSearch}
+              className="
+                animate-scale-in
+                overflow-hidden
+                rounded-2xl
+                border
+                border-gray-100
+                bg-white
+                p-2
+                shadow-[0_24px_80px_rgba(0,0,0,0.22)]
+              "
+            >
+              <div className="flex items-center gap-2">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#fff1f1] text-[#ed1c24]">
+                  <Search size={19} />
+                </div>
+
+                <input
+                  type="text"
+                  autoFocus
+                  value={searchQuery}
+                  onChange={(event) =>
+                    setSearchQuery(event.target.value)
+                  }
+                  placeholder="Search burgers, deals, rolls..."
+                  className="
+                    min-w-0
+                    flex-1
+                    bg-transparent
+                    px-1
+                    font-poppins
+                    text-sm
+                    font-medium
+                    text-[#171717]
+                    outline-none
+                    placeholder:text-gray-400
+                  "
+                />
+
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery("")}
+                    className="
+                      flex
+                      h-9
+                      w-9
+                      items-center
+                      justify-center
+                      rounded-lg
+                      text-gray-400
+                      transition
+                      hover:bg-gray-100
+                      hover:text-gray-700
+                    "
+                  >
+                    <X size={16} />
+                  </button>
+                )}
+
+                <button
+                  type="submit"
+                  className="
+                    hidden
+                    rounded-xl
+                    bg-[#ed1c24]
+                    px-5
+                    py-3
+                    font-poppins
+                    text-xs
+                    font-extrabold
+                    text-white
+                    transition
+                    hover:bg-[#c91017]
+                    sm:block
+                  "
+                >
+                  Search
+                </button>
+              </div>
             </form>
+
+            {/* Popular Searches */}
+            <div className="mt-4 rounded-2xl border border-white/10 bg-white/10 p-4 backdrop-blur-xl">
+              <p className="mb-3 font-poppins text-[10px] font-bold uppercase tracking-[0.15em] text-white/50">
+                Popular Searches
+              </p>
+
+              <div className="flex flex-wrap gap-2">
+                {[
+                  "Burgers",
+                  "Deals",
+                  "Rolls",
+                  "Wings",
+                  "Shakes",
+                ].map((term) => (
+                  <button
+                    key={term}
+                    type="button"
+                    onClick={() => {
+                      setSearchQuery(term);
+                      navigate(
+                        `/menu?q=${encodeURIComponent(term)}`
+                      );
+                      setSearchOpen(false);
+                      setSearchQuery("");
+                    }}
+                    className="
+                      rounded-full
+                      border
+                      border-white/15
+                      bg-white/10
+                      px-3
+                      py-1.5
+                      font-poppins
+                      text-[10px]
+                      font-semibold
+                      text-white/80
+                      transition
+                      hover:bg-white
+                      hover:text-[#ed1c24]
+                    "
+                  >
+                    {term}
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
       )}
     </>
-  )
-}
+  );
+};
+
+export default Navbar;

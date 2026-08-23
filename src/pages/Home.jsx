@@ -1,33 +1,149 @@
-export const featuredProducts = []
+import HeroSlider from "../components/home/HeroSlider";
 
-export const sandoProducts = []
+import {
+  categories,
+  popularProducts,
+  featuredProducts,
+  sandoProducts,
+  exclusiveDeals,
+  summerDeals,
+  newArrivals,
+  newDeals,
+  premiumBurgers,
+  parathaBurgers,
+  // signatureRolls,
+  // familyDeals,
+  // burgerDeals,
+  // koreanRange,
+  // wings,
+  // desserts,
+  // chickyBites,
+  // iceCreamShakes,
+  // snacks,
+} from "../data/homeData";
 
-export const exclusiveDeals = []
+import CategorySlider from "../components/home/CategorySlider";
+import ProductSection from "../components/home/ProductSection";
+import PopularSection from "../components/home/PopularSection";
+import PromotionSection from "../components/home/PromotionSection";
+import WhyChooseUsSection from "../components/home/WhyChooseUsSection";
 
-export const summerDeals = []
+const Home = () => {
+  return (
+    <main className="min-h-screen bg-white">
+    
+      <main className="mt-30">
+        <HeroSlider />
+  <CategorySlider categories={categories} />
+  <PopularSection />
+</main>
 
-export const newArrivals = []
+      {/* FEATURED */}
+      <ProductSection
+        eyebrow="Fresh & Delicious"
+        title="Featured Products"
+        products={featuredProducts}
+      />
 
-export const newDeals = []
+      {/* SANDO */}
+      <ProductSection
+        title="Sando"
+        products={sandoProducts}
+      />
 
-export const premiumBurgers = []
+      {/* EXCLUSIVE DEALS */}
+      <ProductSection
+        title="Exclusive Deals"
+        products={exclusiveDeals}
+      />
+        <PromotionSection/>
+      {/* SUMMER DEALS */}
+      <ProductSection
+        title="Summer Deals"
+        products={summerDeals}
+      />
 
-export const parathaBurgers = []
+      {/* NEW ARRIVAL */}
+      <ProductSection
+        title="New Arrival"
+        products={newArrivals}
+      />
 
-export const signatureRolls = []
+      {/* NEW DEALS */}
+      <ProductSection
+        title="New Deals"
+        products={newDeals}
+      />
 
-export const familyDeals = []
+      {/* PREMIUM BURGERS */}
+      <ProductSection
+        title="Premium Burgers"
+        products={premiumBurgers}
+      />
+            <WhyChooseUsSection/>
 
-export const burgerDeals = []
 
-export const koreanRange = []
+   
+      <ProductSection
+        title="Lacha Paratha Burger"
+        products={parathaBurgers}
+      />
 
-export const wings = []
+ {/*
+      <ProductSection
+        title="Signature Roll Range"
+        products={signatureRolls}
+      />
 
-export const desserts = []
+      <ProductSection
+        title="Exclusive Family Deals"
+        products={familyDeals}
+      />
 
-export const chickyBites = []
+  
+      <ProductSection
+        title="Burger Deals"
+        products={burgerDeals}
+      />
 
-export const iceCreamShakes = []
 
-export const snacks = []
+      <ProductSection
+        title="Original Korean Range"
+        products={koreanRange}
+      />
+
+      <ProductSection
+        title="Wing It"
+        products={wings}
+      />
+
+  
+      <ProductSection
+        title="Something Sweet"
+        products={desserts}
+      />
+
+  
+      <ProductSection
+        title="Chicky Bites"
+        products={chickyBites}
+      />
+
+
+      <ProductSection
+        title="Ice Cream Shakes"
+        products={iceCreamShakes}
+      />
+
+   
+      <ProductSection
+        title="Snacks"
+        products={snacks}
+      /> */}
+     
+
+    </main>
+  );
+};
+
+export default Home;

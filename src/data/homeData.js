@@ -44,66 +44,71 @@ export const categories = [
 ];
 export const popularProducts = [
   {
-    id: 1,
+    id: "classic-beef-burger-01",
     name: "Classic Beef Burger",
     category: "Burgers",
-    description: "Juicy beef patty with fresh lettuce, cheese and special sauce.",
+    description:
+      "Juicy beef patty with fresh lettuce, cheese and special sauce.",
     price: 599,
     oldPrice: 699,
     rating: 4.8,
     reviews: 128,
     image:
-      "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=600&h=600&fit=crop&auto=format",
+      "https://www.kfcpakistan.com/images/3b3245d0-8cac-11f1-9896-4fb2be215915-App-Thumbnail-2026-07-31065118.png",
     isPopular: true,
   },
 
   {
-    id: 2,
+    id: "pepperoni-pizza-02",
     name: "Pepperoni Pizza",
     category: "Pizza",
-    description: "Loaded with mozzarella cheese and premium pepperoni.",
+    description:
+      "Loaded with mozzarella cheese and premium pepperoni.",
     price: 899,
     oldPrice: 999,
     rating: 4.7,
     reviews: 96,
     image:
-      "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=600&h=600&fit=crop&auto=format",
-    isPopular: true,
+      "https://www.kfcpakistan.com/images/945d1cd0-04e8-11f1-9cf8-db47e00d6f70-GTAla-Carte-&-Combos-2026-02-08122039.png",
+    isPopular: false,
   },
 
   {
-    id: 3,
+    id: "crispy-chicken-wings-03",
     name: "Crispy Chicken Wings",
     category: "Wings",
-    description: "Crispy golden wings tossed in our signature sauce.",
+    description:
+      "Crispy golden wings tossed in our signature sauce.",
     price: 699,
     oldPrice: 799,
     rating: 4.9,
     reviews: 154,
     image:
-      "https://images.unsplash.com/photo-1567620832903-9fc6debc209f?w=600&h=600&fit=crop&auto=format",
+      "https://www.kfcpakistan.com/images/06430420-324a-11f1-88bb-754581c69783-FF3-With-bottle-copy-2026-04-07062133.png",
     isPopular: true,
   },
 
   {
-    id: 4,
+    id: "zinger-burger-04",
     name: "Zinger Burger",
     category: "Burgers",
-    description: "Crunchy fried chicken fillet with creamy spicy sauce.",
+    description:
+      "Crunchy fried chicken fillet with creamy spicy sauce.",
     price: 549,
     oldPrice: 649,
     rating: 4.8,
     reviews: 112,
     image:
-      "https://images.unsplash.com/photo-1606755962773-d324e0a13086?w=600&h=600&fit=crop&auto=format",
+      "https://www.kfcpakistan.com/images/06430420-324a-11f1-853e-eb241d5d866b-Chicken&Chips_variant_0-2026-04-07062133.png",
     isPopular: true,
   },
 
   {
-    id: 5,
+    id: "chicken-cheese-roll-05",
     name: "Chicken Cheese Roll",
     category: "Rolls",
-    description: "Tender chicken, melted cheese and signature sauce.",
+    description:
+      "Tender chicken, melted cheese and signature sauce.",
     price: 399,
     oldPrice: 449,
     rating: 4.6,
@@ -114,10 +119,11 @@ export const popularProducts = [
   },
 
   {
-    id: 6,
+    id: "loaded-fries-06",
     name: "Loaded Fries",
     category: "Snacks",
-    description: "Crispy fries topped with cheese, chicken and special sauce.",
+    description:
+      "Crispy fries topped with cheese, chicken and special sauce.",
     price: 449,
     oldPrice: 499,
     rating: 4.7,
@@ -128,10 +134,11 @@ export const popularProducts = [
   },
 
   {
-    id: 7,
+    id: "chocolate-shake-07",
     name: "Chocolate Shake",
     category: "Shakes",
-    description: "Rich creamy chocolate shake topped with whipped cream.",
+    description:
+      "Rich creamy chocolate shake topped with whipped cream.",
     price: 349,
     oldPrice: 399,
     rating: 4.8,
@@ -142,10 +149,39 @@ export const popularProducts = [
   },
 
   {
-    id: 8,
+    id: "chocolate-brownie-08",
+    name: "Chocolate Brownie",
+    category: "Wings",
+    description:
+      "Warm fudgy brownie with rich chocolate flavor.",
+    price: 299,
+    oldPrice: 349,
+    rating: 4.9,
+    reviews: 58,
+    image:
+      "https://images.unsplash.com/photo-1606313564200-e75d5e30476c?w=600&h=600&fit=crop&auto=format",
+    isPopular: true,
+  },
+  {
+    id: "chocolate-brownie-09",
+    name: "Chocolate Brownie",
+    category: "Drinks",
+    description:
+      "Warm fudgy brownie with rich chocolate flavor.",
+    price: 299,
+    oldPrice: 349,
+    rating: 4.9,
+    reviews: 58,
+    image:
+      "https://images.unsplash.com/photo-1606313564200-e75d5e30476c?w=600&h=600&fit=crop&auto=format",
+    isPopular: true,
+  },
+  {
+    id: "chocolate-brownie-10",
     name: "Chocolate Brownie",
     category: "Desserts",
-    description: "Warm fudgy brownie with rich chocolate flavor.",
+    description:
+      "Warm fudgy brownie with rich chocolate flavor.",
     price: 299,
     oldPrice: 349,
     rating: 4.9,
@@ -155,6 +191,36 @@ export const popularProducts = [
     isPopular: true,
   },
 ];
+// export const popularProducts = [
+//   {
+//     id: "burger-01",
+//     name: "Classic Beef Burger",
+//     image: "/images/burger.jpg",
+//     category: "Burgers",
+//     price: 699,
+//     oldPrice: 799,
+//     rating: 4.8,
+//     reviews: 124,
+//     description:
+//       "Juicy beef burger with fresh vegetables and our signature sauce.",
+//     prepTime: 20,
+//     calories: 650,
+//   },
+
+//   {
+//     id: "pizza-01",
+//     name: "Pepperoni Pizza",
+//     image: "/images/pizza.jpg",
+//     category: "Pizza",
+//     price: 1199,
+//     rating: 4.9,
+//     reviews: 98,
+//     description:
+//       "Loaded pepperoni pizza with mozzarella cheese and rich pizza sauce.",
+//     prepTime: 25,
+//     calories: 850,
+//   },
+// ];
 export const featuredProducts = [
  {
   id: 1,

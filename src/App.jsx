@@ -14,6 +14,7 @@ export default function App() {
           <WishlistProvider>
             <ToastProvider>
               <AppRoutes />
+              <MyOrders/>
             </ToastProvider>
           </WishlistProvider>
         </CartProvider>

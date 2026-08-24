@@ -21,7 +21,6 @@ const ProductCard = ({
 
   const formatPrice = (price) => {
     if (!price) return "Rs. 0";
-
     return `Rs. ${Number(price).toLocaleString("en-PK")}`;
   };
 
@@ -154,7 +153,7 @@ const ProductCard = ({
 
           {/* View */}
           <Link
-            to={`/product/${product.id}`}
+            to={`/menu/${product.id}`}
             className="
               flex
               h-9
@@ -205,7 +204,7 @@ const ProductCard = ({
           />
         </div>
 
-        {/* Bottom curved feeling */}
+        {/* Bottom curved background curve */}
         <div
           className="
             absolute
@@ -302,7 +301,7 @@ const ProductCard = ({
           </p>
         )}
 
-        {/* Prep */}
+        {/* Prep Time & Calories */}
         {product.prepTime && (
           <div
             className="
@@ -378,12 +377,12 @@ const ProductCard = ({
             ACTIONS
         ====================================================== */}
         <div className="mt-auto pt-3">
-
           <div className="flex items-center gap-2">
 
-            {/* Add */}
-            <button
-              type="button"
+            {/* Quick Add Button with Link */}
+            <Link
+            
+              to={`/menu/${product.id}`}
               className="
                 flex
                 h-10
@@ -405,9 +404,9 @@ const ProductCard = ({
               aria-label={`Quick add ${product.name}`}
             >
               <Plus size={18} strokeWidth={2.7} />
-            </button>
+            </Link>
 
-            {/* Cart */}
+            {/* Cart Button */}
             <button
               type="button"
               className="
@@ -436,6 +435,7 @@ const ProductCard = ({
               <ShoppingCart size={14} />
               Add to Cart
             </button>
+            
           </div>
         </div>
       </div>

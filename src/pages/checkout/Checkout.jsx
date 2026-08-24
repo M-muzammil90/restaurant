@@ -39,6 +39,7 @@ const Checkout = () => {
   });
 
   const [errors, setErrors] = useState({});
+  const [isPlacingOrder, setIsPlacingOrder] = useState(false);
 
   // =========================================================
   // FORM CHANGE
@@ -67,26 +68,43 @@ const Checkout = () => {
   const validateForm = () => {
     const newErrors = {};
 
+    // Name
     if (!formData.name.trim()) {
       newErrors.name = "Full name is required";
+    } else if (formData.name.trim().length < 3) {
+      newErrors.name = "Enter your full name";
     }
 
+    // Phone
     if (!formData.phone.trim()) {
       newErrors.phone = "Phone number is required";
-    } else if (!/^[0-9+\-\s]{10,15}$/.test(formData.phone.trim())) {
-      newErrors.phone = "Enter a valid phone number";
+    } else if (
+      !/^(03\d{9}|\+92\d{10})$/.test(
+        formData.phone.replace(/[\s-]/g, "")
+      )
+    ) {
+      newErrors.phone =
+        "Enter a valid Pakistani phone number";
     }
 
+    // Email
     if (!formData.email.trim()) {
       newErrors.email = "Email address is required";
     } else if (
-      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(
+        formData.email.trim()
+      )
     ) {
       newErrors.email = "Enter a valid email address";
     }
 
+    // Address
     if (!formData.address.trim()) {
-      newErrors.address = "Delivery address is required";
+      newErrors.address =
+        "Delivery address is required";
+    } else if (formData.address.trim().length < 10) {
+      newErrors.address =
+        "Please enter a complete delivery address";
     }
 
     setErrors(newErrors);
@@ -101,36 +119,112 @@ const Checkout = () => {
   const handlePlaceOrder = (event) => {
     event.preventDefault();
 
+    // Don't place empty order
+    if (!cartItems.length) {
+      navigate("/cart");
+      return;
+    }
+
+    // Validate form
     if (!validateForm()) {
       return;
     }
 
-    const order = {
-      id: `LD-${Date.now()}`,
-      customer: formData,
-      items: cartItems,
-      paymentMethod,
-      subtotal,
-      deliveryFee,
-      grandTotal,
-      createdAt: new Date().toISOString(),
-      status: "Pending",
-    };
+    try {
+      setIsPlacingOrder(true);
 
-    // Temporary frontend order storage.
-    // Later this will be replaced with your backend API.
-    localStorage.setItem(
-      "restaurant_last_order",
-      JSON.stringify(order)
-    );
+      // =====================================================
+      // CREATE ORDER OBJECT
+      // =====================================================
 
-    clearCart();
+      const order = {
+        id: `LD-${Date.now()}`,
 
-    navigate("/order-success", {
-      state: {
+        customer: {
+          name: formData.name.trim(),
+          phone: formData.phone.trim(),
+          email: formData.email.trim(),
+          address: formData.address.trim(),
+          city: formData.city,
+          notes: formData.notes.trim(),
+        },
+
+        items: cartItems.map((item) => ({
+          ...item,
+          quantity: Number(item.quantity),
+        })),
+
+        paymentMethod,
+
+        subtotal: Number(subtotal),
+        deliveryFee: Number(deliveryFee),
+        grandTotal: Number(grandTotal),
+
+        status: "Pending",
+
+        createdAt: new Date().toISOString(),
+      };
+
+      // =====================================================
+      // GET EXISTING ORDERS
+      // =====================================================
+
+      const existingOrders = JSON.parse(
+        localStorage.getItem("restaurant_orders") ||
+          "[]"
+      );
+
+      // =====================================================
+      // ADD NEW ORDER
+      // =====================================================
+
+      const updatedOrders = [
         order,
-      },
-    });
+        ...existingOrders,
+      ];
+
+      // =====================================================
+      // SAVE ORDERS
+      // =====================================================
+
+      localStorage.setItem(
+        "restaurant_orders",
+        JSON.stringify(updatedOrders)
+      );
+
+      // =====================================================
+      // SAVE LAST ORDER
+      // =====================================================
+
+      localStorage.setItem(
+        "restaurant_last_order",
+        JSON.stringify(order)
+      );
+
+      // =====================================================
+      // CLEAR CART
+      // =====================================================
+
+      clearCart();
+
+      // =====================================================
+      // REDIRECT TO SUCCESS PAGE
+      // =====================================================
+
+      navigate("/order-success", {
+        state: {
+          order,
+        },
+      });
+    } catch (error) {
+      console.error("Order placement error:", error);
+
+      setIsPlacingOrder(false);
+
+      alert(
+        "Something went wrong while placing your order. Please try again."
+      );
+    }
   };
 
   // =========================================================
@@ -152,8 +246,8 @@ const Checkout = () => {
               </h1>
 
               <p className="mt-3 text-sm leading-6 text-gray-500">
-                Add some delicious items to your cart before
-                proceeding to checkout.
+                Add some delicious items to your cart
+                before proceeding to checkout.
               </p>
 
               <Link
@@ -174,30 +268,33 @@ const Checkout = () => {
   // INPUT CLASS
   // =========================================================
 
-  const inputClass = (field) =>
-    `
-      mt-2
-      h-12
-      w-full
-      rounded-xl
-      border
-      bg-gray-50
-      px-4
-      font-poppins
-      text-sm
-      font-medium
-      text-[#171717]
-      outline-none
-      transition
-      placeholder:text-gray-400
-      focus:bg-white
-      focus:ring-4
-      ${
-        errors[field]
-          ? "border-red-300 focus:border-red-400 focus:ring-red-50"
-          : "border-gray-200 focus:border-[#ed1c24] focus:ring-[#ed1c24]/10"
-      }
-    `;
+  const inputClass = (field) => `
+    mt-2
+    h-12
+    w-full
+    rounded-xl
+    border
+    bg-gray-50
+    px-4
+    font-poppins
+    text-sm
+    font-medium
+    text-[#171717]
+    outline-none
+    transition
+    placeholder:text-gray-400
+    focus:bg-white
+    focus:ring-4
+    ${
+      errors[field]
+        ? "border-red-300 focus:border-red-400 focus:ring-red-50"
+        : "border-gray-200 focus:border-[#ed1c24] focus:ring-[#ed1c24]/10"
+    }
+  `;
+
+  // =========================================================
+  // UI
+  // =========================================================
 
   return (
     <main className="min-h-screen bg-[#fffaf7]">
@@ -245,11 +342,13 @@ const Checkout = () => {
           <form onSubmit={handlePlaceOrder}>
             <div className="grid gap-6 lg:grid-cols-[1fr_390px] xl:grid-cols-[1fr_410px]">
               {/* =================================================
-                  LEFT
+                  LEFT SIDE
               ================================================= */}
 
               <div className="space-y-5">
-                {/* Customer Information */}
+                {/* =================================================
+                    CUSTOMER INFORMATION
+                ================================================= */}
 
                 <div className="rounded-[24px] border border-gray-100 bg-white p-5 shadow-[0_10px_35px_rgba(0,0,0,0.04)] sm:p-7">
                   <div className="flex items-center gap-3">
@@ -269,12 +368,15 @@ const Checkout = () => {
                   </div>
 
                   <div className="mt-6 grid gap-4 sm:grid-cols-2">
-                    {/* Name */}
+                    {/* NAME */}
 
                     <div>
                       <label className="font-poppins text-xs font-bold text-gray-700">
                         Full Name
-                        <span className="text-[#ed1c24]"> *</span>
+                        <span className="text-[#ed1c24]">
+                          {" "}
+                          *
+                        </span>
                       </label>
 
                       <input
@@ -293,12 +395,15 @@ const Checkout = () => {
                       )}
                     </div>
 
-                    {/* Phone */}
+                    {/* PHONE */}
 
                     <div>
                       <label className="font-poppins text-xs font-bold text-gray-700">
                         Phone Number
-                        <span className="text-[#ed1c24]"> *</span>
+                        <span className="text-[#ed1c24]">
+                          {" "}
+                          *
+                        </span>
                       </label>
 
                       <div className="relative">
@@ -326,12 +431,15 @@ const Checkout = () => {
                       )}
                     </div>
 
-                    {/* Email */}
+                    {/* EMAIL */}
 
                     <div className="sm:col-span-2">
                       <label className="font-poppins text-xs font-bold text-gray-700">
                         Email Address
-                        <span className="text-[#ed1c24]"> *</span>
+                        <span className="text-[#ed1c24]">
+                          {" "}
+                          *
+                        </span>
                       </label>
 
                       <input
@@ -352,7 +460,9 @@ const Checkout = () => {
                   </div>
                 </div>
 
-                {/* Delivery Address */}
+                {/* =================================================
+                    DELIVERY ADDRESS
+                ================================================= */}
 
                 <div className="rounded-[24px] border border-gray-100 bg-white p-5 shadow-[0_10px_35px_rgba(0,0,0,0.04)] sm:p-7">
                   <div className="flex items-center gap-3">
@@ -366,18 +476,22 @@ const Checkout = () => {
                       </h2>
 
                       <p className="mt-0.5 text-[10px] text-gray-400">
-                        Where should we deliver your order?
+                        Where should we deliver your
+                        order?
                       </p>
                     </div>
                   </div>
 
                   <div className="mt-6 grid gap-4">
-                    {/* Address */}
+                    {/* ADDRESS */}
 
                     <div>
                       <label className="font-poppins text-xs font-bold text-gray-700">
                         Complete Address
-                        <span className="text-[#ed1c24]"> *</span>
+                        <span className="text-[#ed1c24]">
+                          {" "}
+                          *
+                        </span>
                       </label>
 
                       <textarea
@@ -419,7 +533,7 @@ const Checkout = () => {
                       )}
                     </div>
 
-                    {/* City */}
+                    {/* CITY */}
 
                     <div>
                       <label className="font-poppins text-xs font-bold text-gray-700">
@@ -430,7 +544,7 @@ const Checkout = () => {
                         name="city"
                         value={formData.city}
                         onChange={handleChange}
-                        className={`
+                        className="
                           mt-2
                           h-12
                           w-full
@@ -449,20 +563,27 @@ const Checkout = () => {
                           focus:bg-white
                           focus:ring-4
                           focus:ring-[#ed1c24]/10
-                        `}
+                        "
                       >
-                        <option value="Karachi">Karachi</option>
-                        <option value="Lahore">Lahore</option>
+                        <option value="Karachi">
+                          Karachi
+                        </option>
+
+                        <option value="Lahore">
+                          Lahore
+                        </option>
+
                         <option value="Islamabad">
                           Islamabad
                         </option>
+
                         <option value="Rawalpindi">
                           Rawalpindi
                         </option>
                       </select>
                     </div>
 
-                    {/* Notes */}
+                    {/* NOTES */}
 
                     <div>
                       <label className="font-poppins text-xs font-bold text-gray-700">
@@ -505,7 +626,9 @@ const Checkout = () => {
                   </div>
                 </div>
 
-                {/* Payment */}
+                {/* =================================================
+                    PAYMENT
+                ================================================= */}
 
                 <div className="rounded-[24px] border border-gray-100 bg-white p-5 shadow-[0_10px_35px_rgba(0,0,0,0.04)] sm:p-7">
                   <div className="flex items-center gap-3">
@@ -529,7 +652,9 @@ const Checkout = () => {
 
                     <button
                       type="button"
-                      onClick={() => setPaymentMethod("cod")}
+                      onClick={() =>
+                        setPaymentMethod("cod")
+                      }
                       className={`
                         flex
                         items-center
@@ -600,7 +725,7 @@ const Checkout = () => {
                       </div>
                     </button>
 
-                    {/* Online */}
+                    {/* ONLINE */}
 
                     <button
                       type="button"
@@ -681,9 +806,9 @@ const Checkout = () => {
                   {paymentMethod === "online" && (
                     <div className="mt-3 rounded-xl border border-amber-100 bg-amber-50 px-4 py-3">
                       <p className="font-poppins text-[10px] font-semibold text-amber-700">
-                        Online payment gateway will be connected
-                        when the backend/payment integration is
-                        added.
+                        Online payment gateway will be
+                        connected when the backend/payment
+                        integration is added.
                       </p>
                     </div>
                   )}
@@ -691,12 +816,12 @@ const Checkout = () => {
               </div>
 
               {/* =================================================
-                  RIGHT ORDER SUMMARY
+                  RIGHT SIDE
               ================================================= */}
 
               <div className="lg:sticky lg:top-24 lg:self-start">
                 <div className="overflow-hidden rounded-[24px] border border-gray-100 bg-white shadow-[0_15px_45px_rgba(0,0,0,0.06)]">
-                  {/* Header */}
+                  {/* HEADER */}
 
                   <div className="border-b border-gray-100 px-5 py-5 sm:px-6">
                     <div className="flex items-center justify-between">
@@ -721,7 +846,7 @@ const Checkout = () => {
                     </div>
                   </div>
 
-                  {/* Items */}
+                  {/* ITEMS */}
 
                   <div className="max-h-[330px] overflow-y-auto px-5 py-4 sm:px-6">
                     <div className="space-y-4">
@@ -751,8 +876,8 @@ const Checkout = () => {
                               <span className="font-poppins text-xs font-black text-[#ed1c24]">
                                 Rs.{" "}
                                 {(
-                                  item.price *
-                                  item.quantity
+                                  Number(item.price) *
+                                  Number(item.quantity)
                                 ).toLocaleString("en-PK")}
                               </span>
                             </div>
@@ -762,7 +887,7 @@ const Checkout = () => {
                     </div>
                   </div>
 
-                  {/* Price */}
+                  {/* PRICE */}
 
                   <div className="border-t border-gray-100 px-5 py-5 sm:px-6">
                     <div className="space-y-3">
@@ -786,9 +911,9 @@ const Checkout = () => {
 
                         <span className="font-poppins text-xs font-bold text-gray-800">
                           Rs.{" "}
-                          {Number(deliveryFee).toLocaleString(
-                            "en-PK"
-                          )}
+                          {Number(
+                            deliveryFee
+                          ).toLocaleString("en-PK")}
                         </span>
                       </div>
 
@@ -801,17 +926,18 @@ const Checkout = () => {
 
                         <span className="font-poppins text-xl font-black text-[#ed1c24]">
                           Rs.{" "}
-                          {Number(grandTotal).toLocaleString(
-                            "en-PK"
-                          )}
+                          {Number(
+                            grandTotal
+                          ).toLocaleString("en-PK")}
                         </span>
                       </div>
                     </div>
 
-                    {/* Place Order */}
+                    {/* PLACE ORDER */}
 
                     <button
                       type="submit"
+                      disabled={isPlacingOrder}
                       className="
                         mt-5
                         flex
@@ -833,13 +959,24 @@ const Checkout = () => {
                         hover:bg-[#c91017]
                         hover:shadow-[0_14px_30px_rgba(237,28,36,0.28)]
                         active:translate-y-0
+                        disabled:cursor-not-allowed
+                        disabled:opacity-60
                       "
                     >
-                      <Check size={17} />
-                      Place Order
+                      {isPlacingOrder ? (
+                        <>
+                          <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+                          Placing Order...
+                        </>
+                      ) : (
+                        <>
+                          <Check size={17} />
+                          Place Order
+                        </>
+                      )}
                     </button>
 
-                    {/* Security */}
+                    {/* SECURITY */}
 
                     <div className="mt-4 flex items-center justify-center gap-2">
                       <ShieldCheck
@@ -854,7 +991,9 @@ const Checkout = () => {
                   </div>
                 </div>
 
-                {/* Delivery Estimate */}
+                {/* =================================================
+                    DELIVERY ESTIMATE
+                ================================================= */}
 
                 <div className="mt-4 rounded-2xl border border-gray-100 bg-white p-4">
                   <div className="flex items-center gap-3">

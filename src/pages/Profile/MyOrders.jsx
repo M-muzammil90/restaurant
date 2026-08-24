@@ -12,11 +12,8 @@ import {
 } from "lucide-react";
 
 import Container from "../../components/common/Container";
-import { useCart } from "../../context/CartContext";
 
 const MyOrders = () => {
-  const { cartItems } = useCart();
-
   /*
    * ---------------------------------------------------------
    * DEMO ORDERS
@@ -163,7 +160,7 @@ const MyOrders = () => {
   );
 
   const cancelledOrders = orders.filter(
-    (order) => order.status === "Cancelled"
+    (order) => order.status === "Deleiverd"
   );
 
   /*
@@ -174,11 +171,10 @@ const MyOrders = () => {
 
   if (orders.length === 0) {
     return (
-      <main className="min-h-screen bg-[#fffaf7] py-10 sm:py-14">
+      <main className="min-h-screen bg-[#fffaf7] py-10 sm:py-14 pb-20 mt-500">
         <Container>
           <div className="mx-auto max-w-xl">
             <div className="rounded-[28px] border border-gray-100 bg-white px-6 py-12 text-center shadow-[0_15px_50px_rgba(0,0,0,0.05)] sm:px-10">
-
               <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-[#fff1f1] text-[#ed1c24]">
                 <ShoppingBag size={34} />
               </div>
@@ -216,7 +212,6 @@ const MyOrders = () => {
                 Browse Menu
                 <ArrowRight size={16} />
               </Link>
-
             </div>
           </div>
         </Container>
@@ -225,15 +220,13 @@ const MyOrders = () => {
   }
 
   return (
-    <main className="min-h-screen bg-[#fffaf7] py-8 sm:py-10 lg:py-14">
+    <main className="min-h-screen bg-[#fffcfc] py-8 sm:py-10 lg:py-14 pb-20 mt-25">
       <Container>
-
         {/* =====================================================
             HEADER
         ====================================================== */}
 
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-
           <div>
             <div className="flex items-center gap-2">
               <span className="h-2 w-2 rounded-full bg-[#ed1c24]" />
@@ -275,7 +268,6 @@ const MyOrders = () => {
             <ShoppingBag size={16} />
             Order Again
           </Link>
-
         </div>
 
         {/* =====================================================
@@ -283,7 +275,6 @@ const MyOrders = () => {
         ====================================================== */}
 
         <div className="mt-7 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-
           <div className="rounded-2xl border border-gray-100 bg-white p-4">
             <div className="flex items-center justify-between">
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#fff1f1] text-[#ed1c24]">
@@ -363,7 +354,6 @@ const MyOrders = () => {
               Cancelled orders
             </p>
           </div>
-
         </div>
 
         {/* =====================================================
@@ -371,7 +361,6 @@ const MyOrders = () => {
         ====================================================== */}
 
         <div className="mt-8">
-
           <div className="mb-4 flex items-center justify-between">
             <h2 className="font-poppins text-lg font-black text-[#171717]">
               Recent Orders
@@ -383,7 +372,6 @@ const MyOrders = () => {
           </div>
 
           <div className="space-y-4">
-
             {orders.map((order) => {
               const status = getStatusConfig(order.status);
               const StatusIcon = status.icon;
@@ -402,12 +390,9 @@ const MyOrders = () => {
                     hover:shadow-[0_14px_40px_rgba(0,0,0,0.07)]
                   "
                 >
-
                   {/* Order Header */}
                   <div className="flex flex-col gap-4 border-b border-gray-100 p-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-
                     <div className="flex items-center gap-3">
-
                       <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#fff1f1] text-[#ed1c24]">
                         <Package size={19} />
                       </div>
@@ -442,7 +427,6 @@ const MyOrders = () => {
                         </div>
 
                         <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[10px] text-gray-400">
-
                           <span className="flex items-center gap-1">
                             <CalendarDays size={12} />
                             {order.date}
@@ -451,14 +435,11 @@ const MyOrders = () => {
                           <span className="h-3 w-px bg-gray-200" />
 
                           <span>{order.time}</span>
-
                         </div>
                       </div>
-
                     </div>
 
                     <div className="flex items-center gap-2">
-
                       <StatusIcon
                         size={16}
                         className={status.text}
@@ -467,33 +448,25 @@ const MyOrders = () => {
                       <span className={`font-poppins text-xs font-bold ${status.text}`}>
                         {order.status}
                       </span>
-
                     </div>
-
                   </div>
 
                   {/* Order Body */}
                   <div className="p-5 sm:px-6">
-
                     <div className="grid gap-5 lg:grid-cols-[1fr_auto]">
-
                       {/* Items */}
                       <div>
-
                         <p className="mb-3 font-poppins text-[10px] font-black uppercase tracking-[0.12em] text-gray-400">
                           Items
                         </p>
 
                         <div className="space-y-3">
-
                           {order.items.map((item, index) => (
                             <div
                               key={`${item.name}-${index}`}
                               className="flex items-center justify-between gap-4"
                             >
-
                               <div className="flex min-w-0 items-center gap-3">
-
                                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gray-50 font-poppins text-[10px] font-black text-gray-500">
                                   ×{item.quantity}
                                 </div>
@@ -501,7 +474,6 @@ const MyOrders = () => {
                                 <p className="truncate font-poppins text-xs font-bold text-gray-700">
                                   {item.name}
                                 </p>
-
                               </div>
 
                               <span className="shrink-0 font-poppins text-xs font-bold text-gray-800">
@@ -510,17 +482,13 @@ const MyOrders = () => {
                                   item.price * item.quantity
                                 ).toLocaleString("en-PK")}
                               </span>
-
                             </div>
                           ))}
-
                         </div>
-
                       </div>
 
                       {/* Order Total */}
                       <div className="rounded-2xl bg-[#fafafa] p-4 lg:min-w-[220px]">
-
                         <div className="flex justify-between">
                           <span className="font-poppins text-[10px] text-gray-400">
                             Subtotal
@@ -561,16 +529,12 @@ const MyOrders = () => {
                             )}
                           </span>
                         </div>
-
                       </div>
-
                     </div>
 
                     {/* Address + Action */}
                     <div className="mt-5 flex flex-col gap-3 border-t border-gray-100 pt-4 sm:flex-row sm:items-center sm:justify-between">
-
                       <div className="flex min-w-0 items-center gap-2">
-
                         <MapPin
                           size={14}
                           className="shrink-0 text-gray-400"
@@ -579,7 +543,6 @@ const MyOrders = () => {
                         <span className="truncate font-poppins text-[10px] text-gray-400">
                           {order.address}
                         </span>
-
                       </div>
 
                       <Link
@@ -605,20 +568,21 @@ const MyOrders = () => {
                           hover:text-[#ed1c24]
                         "
                       >
-                        View Details
+                      <Link
+  to={`/profile/orders/${order.id}`}
+  state={{ order }}
+>
+  View Details
+</Link>
                         <ArrowRight size={14} />
                       </Link>
-
                     </div>
-
                   </div>
                 </article>
               );
             })}
-
           </div>
         </div>
-
       </Container>
     </main>
   );

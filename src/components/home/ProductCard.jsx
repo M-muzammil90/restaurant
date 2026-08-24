@@ -10,6 +10,7 @@ import {
   Flame,
 } from "lucide-react";
 import { useState } from "react";
+import { useCart } from "../../context/CartContext";
 import { Link } from "react-router-dom";
 
 const ProductCard = ({
@@ -18,7 +19,7 @@ const ProductCard = ({
   featured = false,
 }) => {
   const [isLiked, setIsLiked] = useState(false);
-
+const { addToCart } = useCart();
   const formatPrice = (price) => {
     if (!price) return "Rs. 0";
     return `Rs. ${Number(price).toLocaleString("en-PK")}`;
@@ -407,34 +408,32 @@ const ProductCard = ({
             </Link>
 
             {/* Cart Button */}
-            <button
-              type="button"
-              className="
-                flex
-                h-10
-                flex-1
-                items-center
-                justify-center
-                gap-2
-                rounded-xl
-                bg-[#ed1c24]
-                px-3
-                text-[11px]
-                font-extrabold
-                uppercase
-                tracking-wide
-                text-white
-                transition-all
-                duration-200
-                hover:bg-[#c91017]
-                hover:shadow-lg
-                active:scale-[0.98]
-                sm:text-xs
-              "
-            >
-              <ShoppingCart size={14} />
-              Add to Cart
-            </button>
+        <button
+  type="button"
+  onClick={() => addToCart(product, 1)}
+  className="
+    flex
+    w-full
+    items-center
+    justify-center
+    gap-2
+    rounded-xl
+    bg-[#ed1c24]
+    px-4
+    py-3
+    text-xs
+    font-extrabold
+    text-white
+    transition-all
+    duration-200
+    hover:bg-[#c91017]
+    hover:-translate-y-0.5
+    active:scale-[0.98]
+  "
+>
+  <ShoppingCart size={16} />
+  Add to Cart
+</button>
             
           </div>
         </div>

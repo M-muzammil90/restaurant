@@ -358,25 +358,7 @@ const { itemCount } = useCart();
               </button>
 
               {/* Wishlist */}
-              <Link
-                to="/profile/wishlist"
-                className="
-                  hidden
-                  h-10
-                  w-10
-                  items-center
-                  justify-center
-                  rounded-xl
-                  text-gray-600
-                  transition
-                  hover:bg-[#fff5f5]
-                  hover:text-[#ed1c24]
-                  md:flex
-                "
-                aria-label="Wishlist"
-              >
-                <Heart size={19} />
-              </Link>
+           
 
               {/* Cart */}
               <Link
@@ -517,11 +499,7 @@ const { itemCount } = useCart();
                             label: "Reservations",
                             icon: Clock,
                           },
-                          {
-                            to: "/profile/wishlist",
-                            label: "Wishlist",
-                            icon: Heart,
-                          },
+                        
                         ].map((item) => {
                           const Icon = item.icon;
 

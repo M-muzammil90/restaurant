@@ -24,7 +24,7 @@ export const BRAND = {
 export const NAV_LINKS = [
   { label: 'Home',        path: '/' },
   { label: 'Menu',        path: '/menu' },
-  { label: 'Deals',       path: '/deals' },
+  { label: 'Deals',       path: '/Deals' },
   { label: 'About',       path: '/about' },
   { label: 'Locations',   path: '/locations' },
   { label: 'Gallery',     path: '/gallery' },

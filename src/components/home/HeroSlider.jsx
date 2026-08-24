@@ -20,7 +20,7 @@ import { heroSlides } from "../../data/heroData";
 
 const HeroSlider = () => {
   return (
-    <section className="bg-white px-2 pt-2 sm:px-4 sm:pt-4 lg:px-6 lg:pt-5">
+    <section className="bg-white px-2 pt-2 sm:px-4 sm:pt-4 lg:px-6 lg:pt-1">
       <div
         className="
           relative mx-auto w-full max-w-[1800px]
@@ -70,7 +70,7 @@ const HeroSlider = () => {
                   className="
                     hidden
                     w-full
-                    h-[400px]
+                    h-[460px]
                     object-cover
                     lg:block
                   "

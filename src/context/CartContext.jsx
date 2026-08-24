@@ -137,19 +137,22 @@ export const CartProvider = ({ children }) => {
   // ---------------------------------------------------------
 
   const grandTotal = subtotal + deliveryFee;
+const value = {
+  cartItems,
+  addToCart,
+  increaseQuantity,
+  decreaseQuantity,
+  removeFromCart,
+  clearCart,
 
-  const value = {
-    cartItems,
-    addToCart,
-    increaseQuantity,
-    decreaseQuantity,
-    removeFromCart,
-    clearCart,
-    totalItems,
-    subtotal,
-    deliveryFee,
-    grandTotal,
-  };
+  // Cart count
+  totalItems,
+  itemCount: totalItems,
+
+  subtotal,
+  deliveryFee,
+  grandTotal,
+};
 
   return (
     <CartContext.Provider value={value}>

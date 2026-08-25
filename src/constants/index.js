@@ -26,7 +26,7 @@ export const NAV_LINKS = [
   { label: 'Menu',        path: '/menu' },
   { label: 'Deals',       path: '/Deals' },
   { label: 'About',       path: '/about' },
-  { label: 'Locations',   path: '/locations' },
+
   { label: 'Gallery',     path: '/gallery' },
   { label: 'Reservation', path: '/reservation' },
   { label: 'Contact',     path: '/contact' },
@@ -42,7 +42,6 @@ export const CATEGORIES = [
   { id: 'burgers',     label: 'Burgers',      icon: '🍔' },
   { id: 'pizza',       label: 'Pizza',        icon: '🍕' },
   { id: 'desserts',    label: 'Desserts',     icon: '🍮' },
-  { id: 'drinks',      label: 'Drinks',       icon: '🥤' },
 ]
 
 export const ORDER_STATUSES = [

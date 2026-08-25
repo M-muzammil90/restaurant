@@ -2,72 +2,79 @@
 
 import {
   Utensils,
-  Coffee,
   Pizza,
   Sandwich,
   Cake,
   Wine,
   Beef,
   Drumstick,
-  Salad,
+  Coffee,
 } from "lucide-react";
 
+/* =========================================================
+   FALLBACK
+========================================================= */
+
 const FALLBACK_IMAGE =
-  "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=500&h=500&fit=crop&auto=format";
+  "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=600&h=600&fit=crop&auto=format";
+
+/* =========================================================
+   CATEGORY CONFIG
+========================================================= */
 
 const CATEGORY_CONFIG = {
   Burgers: {
     icon: Beef,
     image:
-      "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500&h=500&fit=crop&auto=format",
+      "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=600&h=600&fit=crop&auto=format",
   },
 
   Pizza: {
     icon: Pizza,
     image:
-      "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=500&h=500&fit=crop&auto=format",
+      "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=600&h=600&fit=crop&auto=format",
   },
 
   Rolls: {
     icon: Sandwich,
     image:
-      "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?w=500&h=500&fit=crop&auto=format",
+      "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?w=600&h=600&fit=crop&auto=format",
   },
 
   Wings: {
     icon: Drumstick,
     image:
-      "https://images.unsplash.com/photo-1567620832903-9fc6debc209f?w=500&h=500&fit=crop&auto=format",
+      "https://images.unsplash.com/photo-1567620832903-9fc6debc209f?w=600&h=600&fit=crop&auto=format",
   },
 
   Desserts: {
     icon: Cake,
     image:
-      "https://images.unsplash.com/photo-1551024506-0bccd828d307?w=500&h=500&fit=crop&auto=format",
+      "https://images.unsplash.com/photo-1551024506-0bccd828d307?w=600&h=600&fit=crop&auto=format",
   },
 
   Shakes: {
     icon: Coffee,
     image:
-      "https://images.unsplash.com/photo-1572490122747-3968b75cc699?w=500&h=500&fit=crop&auto=format",
+      "https://images.unsplash.com/photo-1572490122747-3968b75cc699?w=600&h=600&fit=crop&auto=format",
   },
 
   Snacks: {
     icon: Utensils,
     image:
-      "https://images.unsplash.com/photo-1625938144747-35ae1bf3c9cc?w=500&h=500&fit=crop&auto=format",
+      "https://images.unsplash.com/photo-1625938144747-35ae1bf3c9cc?w=600&h=600&fit=crop&auto=format",
   },
 
   Drinks: {
     icon: Wine,
     image:
-      "https://images.unsplash.com/photo-1551024709-8f23befc6f87?w=500&h=500&fit=crop&auto=format",
+      "https://images.unsplash.com/photo-1551024709-8f23befc6f87?w=600&h=600&fit=crop&auto=format",
   },
 
   Deals: {
-    icon: Salad,
+    icon: Utensils,
     image:
-      "https://images.unsplash.com/photo-1547592180-85f173990554?w=500&h=500&fit=crop&auto=format",
+      "https://images.unsplash.com/photo-1547592180-85f173990554?w=600&h=600&fit=crop&auto=format",
   },
 
   Kababjees: {
@@ -86,111 +93,27 @@ const CATEGORY_CONFIG = {
   },
 };
 
-const VARIANTS = {
-  default: {
-    card: `
-      bg-white
-      border border-gray-100
-      shadow-sm
-      hover:shadow-xl
-      hover:-translate-y-1
-    `,
-    image:
-      "border border-gray-100 group-hover:border-[#ed1c24]/30",
-    title:
-      "text-gray-800 group-hover:text-[#ed1c24]",
-  },
-
-  minimal: {
-    card: `
-      bg-white
-      border border-gray-100
-      shadow-sm
-      hover:shadow-xl
-      hover:-translate-y-1
-    `,
-    image:
-      "border-2 border-gray-100 group-hover:border-[#ed1c24]",
-    title:
-      "text-gray-800 group-hover:text-[#ed1c24]",
-  },
-
-  glass: {
-    card: `
-      bg-white/10
-      backdrop-blur-xl
-      border border-white/20
-      shadow-lg
-      hover:bg-white/15
-      hover:border-[#ed1c24]/50
-      hover:shadow-[0_15px_40px_rgba(237,28,36,0.18)]
-      dark:bg-white/5
-    `,
-    image:
-      "border border-white/20 group-hover:border-[#ed1c24]",
-    title:
-      "text-white group-hover:text-[#ff4b52]",
-  },
-
-  neon: {
-    card: `
-      bg-[#170808]
-      border border-[#ed1c24]/20
-      shadow-lg
-      hover:border-[#ed1c24]
-      hover:shadow-[0_0_30px_rgba(237,28,36,0.25)]
-    `,
-    image:
-      "border-2 border-[#ed1c24]/20 group-hover:border-[#ed1c24]",
-    title:
-      "text-white group-hover:text-[#ed1c24]",
-  },
-
-  classic: {
-    card: `
-      bg-gradient-to-br from-[#8b1a1a] to-[#a52a2a]
-      shadow-lg
-      hover:shadow-2xl
-      hover:-translate-y-1
-    `,
-    image:
-      "border-4 border-yellow-400/30 group-hover:border-yellow-400",
-    title:
-      "text-yellow-400 group-hover:text-yellow-300",
-  },
-
-  colorful: {
-    card: `
-      bg-gradient-to-br from-[#ed1c24] to-[#9b1118]
-      shadow-lg
-      hover:shadow-2xl
-      hover:-translate-y-1
-    `,
-    image:
-      "border-2 border-white/30 group-hover:border-white",
-    title:
-      "text-white group-hover:text-yellow-300",
-  },
-};
+/* =========================================================
+   CATEGORY CARD
+========================================================= */
 
 const CategoryCard = ({
   category,
-  variant = "default",
   active = false,
   onClick,
 }) => {
   if (!category) return null;
 
-  const config = CATEGORY_CONFIG[category.name] || {
-    icon: Utensils,
-    image: FALLBACK_IMAGE,
-  };
+  const config =
+    CATEGORY_CONFIG[category.name] || {
+      icon: Utensils,
+      image: FALLBACK_IMAGE,
+    };
 
   const Icon = config.icon;
 
-  const styles = VARIANTS[variant] || VARIANTS.default;
-
-  const imageUrl = category.image || config.image || FALLBACK_IMAGE;
+  const imageUrl =
+    category.image || config.image || FALLBACK_IMAGE;
 
   return (
     <button
@@ -201,91 +124,129 @@ const CategoryCard = ({
       className="
         group
         relative
-        flex
-        min-w-[108px]
+        w-[118px]
+        shrink-0
         snap-start
-        flex-col
-        items-center
-        rounded-2xl
+        text-left
         outline-none
-        transition-all
-        duration-300
-        focus-visible:ring-2
-        focus-visible:ring-[#ed1c24]
-        focus-visible:ring-offset-2
-        sm:min-w-[125px]
-        md:min-w-[135px]
+        sm:w-[132px]
+        md:w-[145px]
       "
     >
-      {/* Card */}
+      {/* =====================================================
+          CARD
+      ====================================================== */}
+
       <div
         className={`
           relative
-          w-full
           overflow-hidden
-          rounded-2xl
-          p-4
+          rounded-[20px]
+          border
+          bg-white
+          p-3.5
           transition-all
           duration-300
-          ${styles.card}
+          sm:p-4
+
           ${
             active
-              ? "ring-2 ring-[#ed1c24] shadow-[0_10px_30px_rgba(237,28,36,0.20)]"
-              : ""
+              ? `
+                border-[#ed1c24]
+                shadow-[0_12px_35px_rgba(237,28,36,0.16)]
+              `
+              : `
+                border-gray-100
+                shadow-[0_6px_22px_rgba(0,0,0,0.05)]
+                hover:-translate-y-1
+                hover:border-[#ed1c24]/25
+                hover:shadow-[0_14px_35px_rgba(0,0,0,0.09)]
+              `
           }
+
+          focus-visible:ring-2
+          focus-visible:ring-[#ed1c24]
+          focus-visible:ring-offset-2
         `}
       >
-        {/* Active Indicator */}
-        {active && (
-          <span
-            className="
-              absolute
-              left-1/2
-              top-0
-              h-1
-              w-10
-              -translate-x-1/2
-              rounded-b-full
-              bg-[#ed1c24]
-            "
-          />
-        )}
+        {/* =================================================
+            ACTIVE TOP BAR
+        ================================================== */}
 
-        {/* Hover Glow */}
-        <div
-          className="
-            pointer-events-none
+        <span
+          className={`
             absolute
-            inset-0
-            rounded-2xl
-            bg-gradient-to-br
-            from-[#ed1c24]/10
-            via-transparent
-            to-transparent
-            opacity-0
-            transition-opacity
-            duration-500
-            group-hover:opacity-100
-          "
+            left-1/2
+            top-0
+            h-[3px]
+            -translate-x-1/2
+            rounded-b-full
+            bg-[#ed1c24]
+            transition-all
+            duration-300
+
+            ${
+              active
+                ? "w-10 opacity-100"
+                : "w-0 opacity-0"
+            }
+          `}
         />
 
-        {/* Image */}
+        {/* =================================================
+            COUNT
+        ================================================== */}
+
+        {category.count !== undefined &&
+          category.count !== null && (
+            <span
+              className="
+                absolute
+                right-2.5
+                top-2.5
+                z-20
+                min-w-[24px]
+                rounded-full
+                bg-[#ed1c24]
+                px-1.5
+                py-1
+                text-center
+                text-[9px]
+                font-bold
+                leading-none
+                text-white
+                shadow-sm
+              "
+            >
+              {category.count}
+            </span>
+          )}
+
+        {/* =================================================
+            IMAGE
+        ================================================== */}
+
         <div
           className={`
             relative
             mx-auto
-            h-20
-            w-20
+            h-[76px]
+            w-[76px]
             overflow-hidden
             rounded-full
-            shadow-md
+            border-[3px]
+            bg-gray-50
             transition-all
             duration-500
-            group-hover:scale-105
-            group-hover:shadow-xl
-            sm:h-24
-            sm:w-24
-            ${styles.image}
+
+            sm:h-[88px]
+            sm:w-[88px]
+
+            ${
+              active
+                ? "border-[#ed1c24]/20 shadow-[0_8px_22px_rgba(237,28,36,0.18)]"
+                : "border-white shadow-[0_6px_18px_rgba(0,0,0,0.10)] group-hover:border-[#ed1c24]/15 group-hover:shadow-[0_8px_22px_rgba(0,0,0,0.14)]"
+            }
           `}
         >
           <img
@@ -298,7 +259,7 @@ const CategoryCard = ({
               w-full
               object-cover
               transition-transform
-              duration-700
+              duration-500
               ease-out
               group-hover:scale-110
             "
@@ -308,13 +269,15 @@ const CategoryCard = ({
             }}
           />
 
-          {/* Image Overlay */}
+          {/* Subtle Image Overlay */}
           <div
             className="
+              pointer-events-none
               absolute
               inset-0
+              rounded-full
               bg-gradient-to-t
-              from-black/40
+              from-black/20
               via-transparent
               to-transparent
               opacity-0
@@ -323,100 +286,81 @@ const CategoryCard = ({
               group-hover:opacity-100
             "
           />
-
-          {/* Hover Icon */}
-          <div
-            className="
-              absolute
-              inset-0
-              flex
-              items-center
-              justify-center
-              opacity-0
-              transition-all
-              duration-300
-              group-hover:opacity-100
-            "
-          >
-            <span
-              className="
-                flex
-                h-9
-                w-9
-                items-center
-                justify-center
-                rounded-full
-                bg-white/95
-                text-[#ed1c24]
-                shadow-lg
-                transition-transform
-                duration-300
-                group-hover:scale-100
-              "
-            >
-              <Icon size={18} strokeWidth={2.5} />
-            </span>
-          </div>
         </div>
 
-        {/* Category Name */}
-        <h3
-          className={`
-            relative
-            z-10
-            mt-3
-            truncate
-            text-center
-            text-xs
-            font-bold
-            transition-colors
-            duration-300
-            sm:text-sm
-            ${styles.title}
-          `}
-        >
-          {category.name}
-        </h3>
+        {/* =================================================
+            CATEGORY INFO
+        ================================================== */}
 
-        {/* Count */}
-        {category.count !== undefined && category.count !== null && (
-          <span
-            className="
-              absolute
-              right-2
-              top-2
-              rounded-full
-              bg-[#ed1c24]
-              px-2
-              py-0.5
-              text-[9px]
-              font-bold
-              text-white
-              shadow-md
-              sm:text-[10px]
-            "
+        <div className="mt-3 text-center">
+          <h3
+            className={`
+              truncate
+              text-[12px]
+              font-extrabold
+              tracking-tight
+              transition-colors
+              duration-200
+              sm:text-[13px]
+
+              ${
+                active
+                  ? "text-[#ed1c24]"
+                  : "text-[#171717] group-hover:text-[#ed1c24]"
+              }
+            `}
           >
-            {category.count}
-          </span>
-        )}
+            {category.name}
+          </h3>
+
+          {/* Small category icon */}
+          <div
+            className={`
+              mx-auto
+              mt-1.5
+              flex
+              h-5
+              w-5
+              items-center
+              justify-center
+              rounded-full
+              transition-all
+              duration-300
+
+              ${
+                active
+                  ? "bg-[#ed1c24] text-white"
+                  : "bg-gray-50 text-gray-400 group-hover:bg-[#fff1f1] group-hover:text-[#ed1c24]"
+              }
+            `}
+          >
+            <Icon size={11} strokeWidth={2.5} />
+          </div>
+        </div>
       </div>
 
-      {/* Bottom Active Line */}
-      <span
-        className={`
-          mt-2
-          h-0.5
-          rounded-full
-          bg-[#ed1c24]
-          transition-all
-          duration-300
-          ${
-            active
-              ? "w-10 opacity-100"
-              : "w-0 opacity-0 group-hover:w-8 group-hover:opacity-100"
-          }
-        `}
-      />
+      {/* =====================================================
+          BOTTOM ACTIVE INDICATOR
+      ====================================================== */}
+
+      <div className="flex justify-center">
+        <span
+          className={`
+            mt-2
+            h-[3px]
+            rounded-full
+            bg-[#ed1c24]
+            transition-all
+            duration-300
+
+            ${
+              active
+                ? "w-8 opacity-100"
+                : "w-0 opacity-0 group-hover:w-6 group-hover:opacity-70"
+            }
+          `}
+        />
+      </div>
     </button>
   );
 };

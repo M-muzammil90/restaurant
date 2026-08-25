@@ -21,12 +21,12 @@ import Addresses from "../pages/Profile/Addresses";
 import Deals from "../pages/Deals/Deals"
 
 import NotFound from "../pages/NotFound";
+import Gallery from "../pages/Gallery/Gallery";
 
 // Lazy load all other pages
 const Menu = lazy(() => import("../pages/Menu"));
 const About = lazy(() => import("../pages/About/About"));
 
-const Gallery = lazy(() => import("../pages/Gallery"));
 
 const Login = lazy(() => import("../pages/Auth/Login"));
 const Register = lazy(() => import("../pages/Auth/Register"));
@@ -58,7 +58,7 @@ export default function AppRoutes() {
           <Route path="/Deals" element={<Deals />} />
           <Route path="/profile" element={<Profile />} />
           <Route path="Reservation" element={<Reservation />} />
-          
+                  
   
 
           <Route path="about" element={<About />} />

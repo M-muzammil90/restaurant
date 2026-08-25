@@ -13,23 +13,22 @@ const MenuProductGrid = ({
   // =========================================================
 
   const filteredProducts =
-    activeCategory === "All"
+    activeCategory === "All" || !activeCategory
       ? products
       : products.filter(
           (product) =>
-            product.category?.toLowerCase() ===
-            activeCategory?.toLowerCase()
+            product.category?.toLowerCase() === activeCategory?.toLowerCase()
         );
 
   // =========================================================
-  // LOADING
+  // LOADING SKELETON (4 Cards per row on LG+)
   // =========================================================
 
   if (loading) {
     return (
       <section className="bg-[#fffaf7] py-8 sm:py-10 lg:py-14">
         <Container>
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {Array.from({ length: 8 }).map((_, index) => (
               <div
                 key={index}
@@ -52,7 +51,7 @@ const MenuProductGrid = ({
   }
 
   // =========================================================
-  // EMPTY
+  // EMPTY STATE
   // =========================================================
 
   if (filteredProducts.length === 0) {
@@ -60,7 +59,7 @@ const MenuProductGrid = ({
       <section className="bg-[#fffaf7] py-10 sm:py-14">
         <Container>
           <div className="flex min-h-[320px] flex-col items-center justify-center rounded-3xl border border-dashed border-gray-200 bg-white px-6 text-center">
-            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#ed1c24]/10 text-2xl">
+            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#ed1c24] text-2xl text-white shadow-md shadow-[#ed1c24]/20">
               🍽️
             </div>
 
@@ -79,16 +78,16 @@ const MenuProductGrid = ({
   }
 
   // =========================================================
-  // PRODUCTS
+  // PRODUCTS GRID (4 Cards per row on LG+)
   // =========================================================
 
   return (
     <section className="bg-[#fffaf7] py-8 sm:py-10 lg:py-14">
       <Container>
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {filteredProducts.map((product) => (
             <ProductCard
-              key={product.id}
+              key={product.id || product._id}
               product={product}
             />
           ))}

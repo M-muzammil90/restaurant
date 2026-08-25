@@ -1,3 +1,8 @@
+// src/components/menu/MenuCategories.jsx
+
+import { useState } from "react";
+import { Swiper, SwiperSlide } from "swiper/react";
+import { FreeMode, Navigation } from "swiper/modules";
 import {
   Utensils,
   Beef,
@@ -9,269 +14,184 @@ import {
   Wine,
   Salad,
   Sparkles,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 
+import "swiper/css";
+import "swiper/css/free-mode";
+import "swiper/css/navigation";
+
 import Container from "../common/Container";
+
+/* ============================================================
+   ICON MAP & DEFAULT DATA
+============================================================ */
+
+const ICON_MAP = {
+  All: Utensils,
+  Burgers: Beef,
+  Pizza: Pizza,
+  Chicken: Drumstick,
+  Rolls: Sandwich,
+  Wings: Drumstick,
+  Desserts: Cake,
+  Shakes: Coffee,
+  Drinks: Wine,
+  Snacks: Salad,
+  Deals: Sparkles,
+};
+
+const DEFAULT_CATEGORIES = [
+  { id: "all", name: "All", count: 48 },
+  { id: "burgers", name: "Burgers", count: 12 },
+  { id: "pizza", name: "Pizza", count: 8 },
+  { id: "chicken", name: "Chicken", count: 7 },
+  { id: "rolls", name: "Rolls", count: 6 },
+  { id: "wings", name: "Wings", count: 5 },
+  { id: "desserts", name: "Desserts", count: 4 },
+  { id: "shakes", name: "Shakes", count: 3 },
+  { id: "drinks", name: "Drinks", count: 3 },
+];
+
+/* ============================================================
+   MAIN COMPONENT
+============================================================ */
 
 const MenuCategories = ({
   categories = [],
   activeCategory = "All",
   onCategoryChange,
 }) => {
-  // ---------------------------------------------------------
-  // Icon Mapping
-  // ---------------------------------------------------------
-  const iconMap = {
-    All: Utensils,
-    Burgers: Beef,
-    Pizza: Pizza,
-    Chicken: Drumstick,
-    Rolls: Sandwich,
-    Wings: Drumstick,
-    Desserts: Cake,
-    Shakes: Coffee,
-    Drinks: Wine,
-    Snacks: Salad,
-    Deals: Sparkles,
-  };
-
-  // ---------------------------------------------------------
-  // Default Categories
-  // ---------------------------------------------------------
-  const defaultCategories = [
-    {
-      id: "all",
-      name: "All",
-      count: 48,
-    },
-    {
-      id: "burgers",
-      name: "Burgers",
-      count: 12,
-    },
-    {
-      id: "pizza",
-      name: "Pizza",
-      count: 8,
-    },
-    {
-      id: "chicken",
-      name: "Chicken",
-      count: 7,
-    },
-    {
-      id: "rolls",
-      name: "Rolls",
-      count: 6,
-    },
-    {
-      id: "wings",
-      name: "Wings",
-      count: 5,
-    },
-    {
-      id: "desserts",
-      name: "Desserts",
-      count: 4,
-    },
-    {
-      id: "shakes",
-      name: "Shakes",
-      count: 3,
-    },
-    {
-      id: "drinks",
-      name: "Drinks",
-      count: 3,
-    },
-  ];
+  const [swiperInstance, setSwiperInstance] = useState(null);
 
   const categoryList =
-    categories.length > 0 ? categories : defaultCategories;
+    categories.length > 0 ? categories : DEFAULT_CATEGORIES;
 
   return (
-    <section className="border-b border-gray-100 bg-white py-8 sm:py-10">
+    <section className="relative border-b border-[#f3e8e5] bg-[#fffaf7] py-6 sm:py-8">
       <Container>
-
         {/* =====================================================
-            HEADER
+            HEADER SECTION & NAVIGATION CONTROLS
         ====================================================== */}
-
-        <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-
+        <div className="mb-5 flex items-end justify-between">
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#ed1c24] sm:text-xs">
-              Browse Categories
-            </p>
-
-            <h2 className="mt-1.5 text-xl font-bold tracking-tight text-[#222] sm:text-2xl">
-              What are you craving?
+            <div className="mb-1 inline-flex items-center gap-1.5">
+              <span className="h-2 w-2 rounded-full bg-[#ed1c24]" />
+              <span className="font-poppins text-[10px] font-black uppercase tracking-widest text-[#ed1c24]">
+                Browse Categories
+              </span>
+            </div>
+            <h2 className="font-poppins text-2xl font-extrabold tracking-tight text-[#171717] sm:text-3xl">
+              What are you <span className="text-[#ed1c24]">craving?</span>
             </h2>
           </div>
 
-          <p className="hidden text-xs text-gray-400 sm:block">
-            Choose a category to explore
-          </p>
-
+          {/* CUSTOM SLIDER BUTTONS */}
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => swiperInstance?.slidePrev()}
+              aria-label="Previous Categories"
+              className="flex h-9 w-9 items-center justify-center rounded-xl border border-gray-200 bg-white text-gray-700 shadow-sm transition-all duration-200 hover:border-[#ed1c24] hover:bg-[#ed1c24] hover:text-white hover:shadow-md hover:shadow-[#ed1c24]/20 active:scale-95"
+            >
+              <ChevronLeft size={18} />
+            </button>
+            <button
+              type="button"
+              onClick={() => swiperInstance?.slideNext()}
+              aria-label="Next Categories"
+              className="flex h-9 w-9 items-center justify-center rounded-xl border border-gray-200 bg-white text-gray-700 shadow-sm transition-all duration-200 hover:border-[#ed1c24] hover:bg-[#ed1c24] hover:text-white hover:shadow-md hover:shadow-[#ed1c24]/20 active:scale-95"
+            >
+              <ChevronRight size={18} />
+            </button>
+          </div>
         </div>
 
-
         {/* =====================================================
-            CATEGORY LIST
+            SWIPER CATEGORY SLIDER
         ====================================================== */}
-
-        <div
-          className="
-            -mx-4
-            overflow-x-auto
-            px-4
-            pb-2
-            scrollbar-none
-            sm:-mx-0
-            sm:px-0
-          "
-        >
-
-          <div className="flex min-w-max gap-3">
-
+        <div className="relative w-full">
+          <Swiper
+            modules={[FreeMode, Navigation]}
+            onSwiper={setSwiperInstance}
+            freeMode={{ enabled: true, sticky: false }}
+            grabCursor={true}
+            slidesPerView="auto"
+            spaceBetween={12}
+            className="!py-2 w-full"
+          >
             {categoryList.map((category) => {
-              const Icon =
-                iconMap[category.name] || Utensils;
-
+              const Icon = ICON_MAP[category.name] || Utensils;
               const isActive =
-                activeCategory?.toLowerCase() ===
-                category.name.toLowerCase();
+                activeCategory?.toLowerCase() === category.name.toLowerCase();
 
               return (
-                <button
+                <SwiperSlide
                   key={category.id || category.name}
-                  type="button"
-                  onClick={() =>
-                    onCategoryChange?.(category.name)
-                  }
-                  aria-pressed={isActive}
-                  className={`
-                    group
-                    flex
-                    min-w-[105px]
-                    items-center
-                    gap-2.5
-                    rounded-2xl
-                    border
-                    px-3.5
-                    py-3
-                    text-left
-                    transition-all
-                    duration-300
-                    active:scale-[0.97]
-
-                    ${
-                      isActive
-                        ? `
-                          border-[#ed1c24]
-                          bg-[#ed1c24]
-                          text-white
-                          shadow-lg
-                          shadow-[#ed1c24]/20
-                        `
-                        : `
-                          border-gray-100
-                          bg-[#fffaf7]
-                          text-[#222]
-                          hover:border-[#ed1c24]/30
-                          hover:bg-[#ed1c24]/5
-                        `
-                    }
-                  `}
+                  className="!w-auto"
                 >
-
-                  {/* Icon */}
-                  <span
+                  <button
+                    type="button"
+                    onClick={() => onCategoryChange?.(category.name)}
+                    aria-pressed={isActive}
                     className={`
-                      flex
-                      h-9
-                      w-9
-                      shrink-0
-                      items-center
-                      justify-center
-                      rounded-xl
-                      transition-colors
-                      duration-300
-
+                      group relative flex items-center gap-3 rounded-xl border px-4 py-2.5 text-left transition-all duration-300 active:scale-95
                       ${
                         isActive
-                          ? "bg-white/15 text-white"
-                          : "bg-white text-[#ed1c24] shadow-sm group-hover:bg-[#ed1c24]/10"
+                          ? "border-[#ed1c24] bg-[#ed1c24] text-white shadow-md shadow-[#ed1c24]/20"
+                          : "border-[#e3d8d4] bg-white text-[#171717] hover:border-[#ed1c24]/40 hover:bg-[#fff5f5] hover:shadow-sm"
                       }
                     `}
                   >
-                    <Icon size={17} />
-                  </span>
-
-
-                  {/* Name + Count */}
-                  <span className="min-w-0">
-
+                    {/* Icon Box */}
                     <span
                       className={`
-                        block
-                        whitespace-nowrap
-                        text-xs
-                        font-bold
+                        flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors duration-300
                         ${
                           isActive
-                            ? "text-white"
-                            : "text-[#222]"
+                            ? "bg-white/20 text-white"
+                            : "bg-[#fff0f0] text-[#ed1c24] group-hover:bg-[#ed1c24] group-hover:text-white"
                         }
                       `}
                     >
-                      {category.name}
+                      <Icon size={16} strokeWidth={2.2} />
                     </span>
 
-                    {category.count !== undefined && (
+                    {/* Title & Item Count */}
+                    <div className="flex flex-col">
                       <span
-                        className={`
-                          mt-0.5
-                          block
-                          text-[9px]
-                          font-medium
-
-                          ${
-                            isActive
-                              ? "text-white/60"
-                              : "text-gray-400"
-                          }
-                        `}
+                        className={`font-poppins text-xs font-bold leading-none ${
+                          isActive ? "text-white" : "text-[#171717]"
+                        }`}
                       >
-                        {category.count} items
+                        {category.name}
+                      </span>
+
+                      {category.count !== undefined && (
+                        <span
+                          className={`mt-1 font-poppins text-[10px] font-medium leading-none ${
+                            isActive ? "text-white/80" : "text-gray-500"
+                          }`}
+                        >
+                          {category.count} items
+                        </span>
+                      )}
+                    </div>
+
+                    {/* Active Indicator Dot */}
+                    {isActive && (
+                      <span className="absolute -right-1 -top-1 flex h-3 w-3">
+                        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white opacity-75" />
+                        <span className="relative inline-flex h-3 w-3 rounded-full bg-white" />
                       </span>
                     )}
-
-                  </span>
-
-                </button>
+                  </button>
+                </SwiperSlide>
               );
             })}
-
-          </div>
-
+          </Swiper>
         </div>
-
-
-        {/* =====================================================
-            MOBILE SCROLL HINT
-        ====================================================== */}
-
-        <div className="mt-3 flex items-center justify-center gap-2 sm:hidden">
-          <span className="h-px w-6 bg-gray-200" />
-
-          <span className="text-[9px] font-medium uppercase tracking-wider text-gray-300">
-            Swipe to explore
-          </span>
-
-          <span className="h-px w-6 bg-gray-200" />
-        </div>
-
       </Container>
     </section>
   );

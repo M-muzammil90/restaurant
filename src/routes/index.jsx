@@ -22,6 +22,7 @@ import Deals from "../pages/Deals/Deals"
 
 import NotFound from "../pages/NotFound";
 import Gallery from "../pages/Gallery/Gallery";
+import Contact from "../pages/Contact";
 
 // Lazy load all other pages
 const Menu = lazy(() => import("../pages/Menu"));
@@ -64,6 +65,7 @@ export default function AppRoutes() {
           <Route path="about" element={<About />} />
 
           <Route path="gallery" element={<Gallery />} />
+          <Route path="/contact" element={<Contact />} />
           <Route path="/cart" element={<Cart />} />
 
           {/* Auth pages */}

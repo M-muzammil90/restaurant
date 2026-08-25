@@ -1,168 +1,146 @@
-// ─── Menu Page ────────────────────────────────────────────────────────────────
-import { useState, useMemo } from 'react'
-import { useSearchParams } from 'react-router-dom'
-import { SlidersHorizontal, X } from 'lucide-react'
-import { foodData, categoryData } from '../../data/mockData'
-import { CATEGORIES } from '../../constants'
-import FoodCard, { FoodCardSkeleton } from '../../components/food/FoodCard'
-import SectionHeading from '../../components/common/SectionHeading'
-import Container from '../../components/common/Container'
-import Breadcrumb from '../../components/common/Breadcrumb'
-import { SearchBar } from '../../components/forms/FormComponents'
-import PageHero from '../../components/sections/PageHero'
+import { useState, useMemo } from "react";
 
-const SORT_OPTIONS = [
-  { value: 'popular',    label: 'Most Popular' },
-  { value: 'price_asc',  label: 'Price: Low to High' },
-  { value: 'price_desc', label: 'Price: High to Low' },
-  { value: 'rating',     label: 'Top Rated' },
-]
+// Existing Components
+import MenuHero from "../components/menu/MenuHero";
+import MenuCategories from "../components/menu/MenuCategories";
+import MenuToolbar from "../components/menu/MenuToolbar";
+import MenuProductGrid from "../components/menu/MenuProductGrid";
+import MenuPagination from "../components/menu/MenuPagination";
+import MenuCTA from "../components/menu/MenuCTA";
 
-export default function Menu() {
-  const [searchParams, setSearchParams] = useSearchParams()
-  const initCategory = searchParams.get('category') ?? 'all'
-  const initQuery    = searchParams.get('q') ?? ''
+// New Dynamic Sections
+import MenuDealsBanner from "../components/menu/MenuDealsBanner";
 
-  const [query,    setQuery]    = useState(initQuery)
-  const [category, setCategory] = useState(initCategory)
-  const [sort,     setSort]     = useState('popular')
-  const [maxPrice, setMaxPrice] = useState(5000)
+import MenuFAQ from "../components/menu/MenuFAQ";
 
-  const filtered = useMemo(() => {
-    let list = [...foodData]
+// Data
+import { popularProducts } from "../data/homeData";
 
-    if (category !== 'all')
-      list = list.filter((f) => f.category === category)
+const ITEMS_PER_PAGE = 8;
 
-    if (query.trim())
-      list = list.filter((f) =>
-        f.name.toLowerCase().includes(query.toLowerCase()) ||
-        f.description.toLowerCase().includes(query.toLowerCase())
-      )
+const Menu = () => {
+  const [search, setSearch] = useState("");
+  const [activeCategory, setActiveCategory] = useState("All");
+  const [sortOption, setSortOption] = useState("default");
+  const [currentPage, setCurrentPage] = useState(1);
 
-    list = list.filter((f) => f.price <= maxPrice)
+  // 1. FILTERING & SEARCH LOGIC
+  const filteredProducts = useMemo(() => {
+    return popularProducts.filter((product) => {
+      const matchesCategory =
+        activeCategory === "All" ||
+        product.category?.toLowerCase() === activeCategory.toLowerCase();
 
-    switch (sort) {
-      case 'price_asc':  list.sort((a, b) => a.price - b.price); break
-      case 'price_desc': list.sort((a, b) => b.price - a.price); break
-      case 'rating':     list.sort((a, b) => b.rating - a.rating); break
-      case 'popular':
+      const matchesSearch =
+        search.trim() === "" ||
+        product.title?.toLowerCase().includes(search.toLowerCase()) ||
+        product.description?.toLowerCase().includes(search.toLowerCase());
+
+      return matchesCategory && matchesSearch;
+    });
+  }, [search, activeCategory]);
+
+  // 2. SORTING LOGIC
+  const sortedProducts = useMemo(() => {
+    const list = [...filteredProducts];
+
+    switch (sortOption) {
+      case "price-low":
+        return list.sort((a, b) => a.price - b.price);
+      case "price-high":
+        return list.sort((a, b) => b.price - a.price);
+      case "rating":
+        return list.sort((a, b) => (b.rating || 0) - (a.rating || 0));
       default:
-        list.sort((a, b) => (b.isPopular ? 1 : 0) - (a.isPopular ? 1 : 0)); break
+        return list;
     }
+  }, [filteredProducts, sortOption]);
 
-    return list
-  }, [category, query, sort, maxPrice])
+  // 3. PAGINATION CALCULATIONS
+  const totalItems = sortedProducts.length;
+  const totalPages = Math.ceil(totalItems / ITEMS_PER_PAGE) || 1;
 
-  const clearFilters = () => {
-    setQuery(''); setCategory('all'); setSort('popular'); setMaxPrice(5000)
-    setSearchParams({})
-  }
+  const paginatedProducts = useMemo(() => {
+    const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
+    return sortedProducts.slice(0, startIndex + ITEMS_PER_PAGE);
+  }, [sortedProducts, currentPage]);
 
-  const hasFilters = category !== 'all' || query.trim() || sort !== 'popular' || maxPrice < 5000
+  // Handlers
+  const handleCategoryChange = (category) => {
+    setActiveCategory(category);
+    setCurrentPage(1);
+  };
+
+  const handleSearchChange = (value) => {
+    setSearch(value);
+    setCurrentPage(1);
+  };
+
+  const handleResetFilters = () => {
+    setSearch("");
+    setActiveCategory("All");
+    setSortOption("default");
+    setCurrentPage(1);
+  };
 
   return (
-    <>
-      <PageHero
-        title="Our Full Menu"
-        subtitle="From legendary BBQ to heritage curries — explore our complete collection of 60+ dishes."
-        image="https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=1600&q=80"
-        breadcrumb={[{ label: 'Home', path: '/' }, { label: 'Menu', path: '/menu' }]}
+    <main className="min-h-screen bg-[#fffaf7]">
+      {/* 1. HERO SECTION */}
+      <MenuHero search={search} setSearch={handleSearchChange} />
+
+      {/* 2. PROMOTIONAL DEALS BANNER (NEW SECTION) */}
+      <MenuDealsBanner />
+
+      {/* 3. CATEGORIES SWIPER / SLIDER */}
+      <MenuCategories
+        activeCategory={activeCategory}
+        onCategoryChange={handleCategoryChange}
       />
 
-      <section className="section-py bg-bg">
-        <Container>
-          {/* ── Toolbar ── */}
-          <div className="flex flex-col sm:flex-row gap-4 mb-8">
-            <SearchBar
-              placeholder="Search dishes…"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              onClear={() => setQuery('')}
-              className="flex-1"
-            />
-            <div className="flex gap-3">
-              <select
-                value={sort}
-                onChange={(e) => setSort(e.target.value)}
-                aria-label="Sort by"
-                className="px-4 py-3 rounded-xl border border-border bg-surface text-sm text-secondary focus:outline-none focus:ring-2 focus:ring-primary/30"
-              >
-                {SORT_OPTIONS.map((o) => (
-                  <option key={o.value} value={o.value}>{o.label}</option>
-                ))}
-              </select>
-            </div>
-          </div>
+      {/* 4. FEATURED COMBOS & CHEF SPECIALS (NEW SECTION - Conditionally rendered when no search) */}
+      {!search && activeCategory === "All" && (
+        <MenuFeaturedCombos />
+      )}
 
-          {/* Price range */}
-          <div className="flex items-center gap-4 mb-6">
-            <label className="text-sm text-text-muted whitespace-nowrap">
-              Max Price: <span className="text-secondary font-medium">Rs.{maxPrice.toLocaleString()}</span>
-            </label>
-            <input
-              type="range"
-              min={200}
-              max={5000}
-              step={100}
-              value={maxPrice}
-              onChange={(e) => setMaxPrice(Number(e.target.value))}
-              className="flex-1 accent-[var(--color-primary)]"
-              aria-label="Maximum price filter"
-            />
-          </div>
+      {/* 5. TOOLBAR (Counts, Reset, Sorting) */}
+      <MenuToolbar
+        activeCategory={activeCategory}
+        totalItems={totalItems}
+        sortOption={sortOption}
+        onSortChange={setSortOption}
+        onClearSearch={handleResetFilters}
+        hasActiveFilters={search !== "" || activeCategory !== "All" || sortOption !== "default"}
+      />
 
-          {/* ── Category Pills ── */}
-          <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide mb-8">
-            {CATEGORIES.map((cat) => (
-              <button
-                key={cat.id}
-                onClick={() => setCategory(cat.id)}
-                aria-pressed={category === cat.id}
-                className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap border transition-smooth shrink-0 ${
-                  category === cat.id
-                    ? 'bg-primary text-white border-primary'
-                    : 'bg-surface text-text-muted border-border hover:border-primary hover:text-primary'
-                }`}
-              >
-                <span>{cat.icon}</span>
-                {cat.label}
-              </button>
-            ))}
-          </div>
+      {/* 6. MAIN PRODUCTS GRID */}
+      <MenuProductGrid
+        products={paginatedProducts}
+        activeCategory={activeCategory}
+        searchQuery={search}
+      />
 
-          {/* Clear filters */}
-          {hasFilters && (
-            <div className="flex items-center gap-3 mb-6">
-              <span className="text-sm text-text-muted">{filtered.length} results</span>
-              <button
-                onClick={clearFilters}
-                className="flex items-center gap-1 text-xs text-error hover:underline"
-              >
-                <X size={12} /> Clear filters
-              </button>
-            </div>
-          )}
+      {/* 7. PAGINATION / LOAD MORE */}
+      {totalItems > 0 && (
+        <MenuPagination
+          currentPage={currentPage}
+          totalPages={totalPages}
+          totalItems={totalItems}
+          itemsPerPage={ITEMS_PER_PAGE}
+          onLoadMore={() => setCurrentPage((prev) => prev + 1)}
+          onPageChange={(page) => setCurrentPage(page)}
+        />
+      )}
 
-          {/* ── Food Grid ── */}
-          {filtered.length > 0 ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-              {filtered.map((food) => (
-                <FoodCard key={food.id} food={food} />
-              ))}
-            </div>
-          ) : (
-            <div className="flex flex-col items-center py-20 text-center">
-              <div className="text-5xl mb-4">🔍</div>
-              <h3 className="text-xl font-semibold text-secondary mb-2">No dishes found</h3>
-              <p className="text-text-muted mb-6">Try adjusting your search or filters</p>
-              <button onClick={clearFilters} className="px-6 py-3 bg-primary text-white rounded-xl text-sm font-medium">
-                Clear Filters
-              </button>
-            </div>
-          )}
-        </Container>
-      </section>
-    </>
-  )
-}
+      {/* 8. SOCIAL PROOF / REVIEWS (NEW SECTION) */}
+      <MenuCustomerReviews />
+
+      {/* 9. FREQUENTLY ASKED QUESTIONS (NEW SECTION) */}
+      <MenuFAQ />
+
+      {/* 10. CALL TO ACTION */}
+      <MenuCTA />
+    </main>
+  );
+};
+
+export default Menu;

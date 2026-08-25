@@ -9,18 +9,15 @@ import {
   Beef,
   Drumstick,
   Coffee,
+  Flame,
 } from "lucide-react";
 
 /* =========================================================
-   FALLBACK
+   FALLBACK & CATEGORY CONFIG
 ========================================================= */
 
 const FALLBACK_IMAGE =
   "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=600&h=600&fit=crop&auto=format";
-
-/* =========================================================
-   CATEGORY CONFIG
-========================================================= */
 
 const CATEGORY_CONFIG = {
   Burgers: {
@@ -28,338 +25,149 @@ const CATEGORY_CONFIG = {
     image:
       "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=600&h=600&fit=crop&auto=format",
   },
-
   Pizza: {
     icon: Pizza,
     image:
       "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=600&h=600&fit=crop&auto=format",
   },
-
   Rolls: {
     icon: Sandwich,
     image:
       "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?w=600&h=600&fit=crop&auto=format",
   },
-
   Wings: {
     icon: Drumstick,
     image:
       "https://images.unsplash.com/photo-1567620832903-9fc6debc209f?w=600&h=600&fit=crop&auto=format",
   },
-
   Desserts: {
     icon: Cake,
     image:
       "https://images.unsplash.com/photo-1551024506-0bccd828d307?w=600&h=600&fit=crop&auto=format",
   },
-
   Shakes: {
     icon: Coffee,
     image:
       "https://images.unsplash.com/photo-1572490122747-3968b75cc699?w=600&h=600&fit=crop&auto=format",
   },
-
   Snacks: {
     icon: Utensils,
     image:
-      "https://images.unsplash.com/photo-1625938144747-35ae1bf3c9cc?w=600&h=600&fit=crop&auto=format",
+      "https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?w=600&h=600&fit=crop&auto=format",
   },
-
   Drinks: {
     icon: Wine,
     image:
       "https://images.unsplash.com/photo-1551024709-8f23befc6f87?w=600&h=600&fit=crop&auto=format",
   },
-
   Deals: {
-    icon: Utensils,
+    icon: Flame,
     image:
-      "https://images.unsplash.com/photo-1547592180-85f173990554?w=600&h=600&fit=crop&auto=format",
+      "https://images.unsplash.com/photo-1544025162-d76694265947?w=600&h=600&fit=crop&auto=format",
   },
-
   Kababjees: {
     icon: Beef,
-    image: FALLBACK_IMAGE,
+    image:
+      "https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?w=600&h=600&fit=crop&auto=format",
   },
-
   "Fried Chicken": {
     icon: Drumstick,
-    image: FALLBACK_IMAGE,
+    image:
+      "https://images.unsplash.com/photo-1626645738196-c2a7c87a8f58?w=600&h=600&fit=crop&auto=format",
   },
-
   Stripzilla: {
     icon: Sandwich,
-    image: FALLBACK_IMAGE,
+    image:
+      "https://images.unsplash.com/photo-1565299585323-38d6b0865b47?w=600&h=600&fit=crop&auto=format",
   },
 };
 
 /* =========================================================
-   CATEGORY CARD
+   CATEGORY CARD COMPONENT
 ========================================================= */
 
-const CategoryCard = ({
-  category,
-  active = false,
-  onClick,
-}) => {
+const CategoryCard = ({ category, active = false, onClick }) => {
   if (!category) return null;
 
-  const config =
-    CATEGORY_CONFIG[category.name] || {
-      icon: Utensils,
-      image: FALLBACK_IMAGE,
-    };
+  const config = CATEGORY_CONFIG[category.name] || {
+    icon: Utensils,
+    image: FALLBACK_IMAGE,
+  };
 
   const Icon = config.icon;
-
-  const imageUrl =
-    category.image || config.image || FALLBACK_IMAGE;
+  const imageUrl = category.image || config.image || FALLBACK_IMAGE;
 
   return (
     <button
       type="button"
       onClick={() => onClick?.(category)}
-      aria-label={`View ${category.name} category`}
+      aria-label={`Select ${category.name} category`}
       aria-pressed={active}
-      className="
-        group
-        relative
-        w-[118px]
-        shrink-0
-        snap-start
-        text-left
-        outline-none
-        sm:w-[132px]
-        md:w-[145px]
-      "
+      className="group relative flex w-[110px] shrink-0 select-none flex-col items-center outline-none sm:w-[125px]"
     >
-      {/* =====================================================
-          CARD
-      ====================================================== */}
-
       <div
-        className={`
-          relative
-          overflow-hidden
-          rounded-[20px]
-          border
-          bg-white
-          p-3.5
-          transition-all
-          duration-300
-          sm:p-4
-
-          ${
-            active
-              ? `
-                border-[#ed1c24]
-                shadow-[0_12px_35px_rgba(237,28,36,0.16)]
-              `
-              : `
-                border-gray-100
-                shadow-[0_6px_22px_rgba(0,0,0,0.05)]
-                hover:-translate-y-1
-                hover:border-[#ed1c24]/25
-                hover:shadow-[0_14px_35px_rgba(0,0,0,0.09)]
-              `
-          }
-
-          focus-visible:ring-2
-          focus-visible:ring-[#ed1c24]
-          focus-visible:ring-offset-2
-        `}
+        className={`relative flex w-full flex-col items-center rounded-2xl border p-3 transition-all duration-300 ${
+          active
+            ? "border-[#ed1c24] bg-white shadow-[0_10px_25px_-5px_rgba(237,28,36,0.2)]"
+            : "border-gray-100 bg-white/90 shadow-sm hover:-translate-y-1 hover:border-gray-200 hover:shadow-md"
+        }`}
       >
-        {/* =================================================
-            ACTIVE TOP BAR
-        ================================================== */}
+        {/* ACTIVE TOP INDICATOR BADGE */}
+        {active && (
+          <span className="absolute -top-[1.5px] left-1/2 h-[3px] w-8 -translate-x-1/2 rounded-b-full bg-[#ed1c24]" />
+        )}
 
-        <span
-          className={`
-            absolute
-            left-1/2
-            top-0
-            h-[3px]
-            -translate-x-1/2
-            rounded-b-full
-            bg-[#ed1c24]
-            transition-all
-            duration-300
+        {/* ITEM COUNT BADGE */}
+        {category.count !== undefined && category.count !== null && (
+          <span className="absolute right-2 top-2 z-10 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#ed1c24] px-1 font-poppins text-[9px] font-bold text-white shadow-sm">
+            {category.count}
+          </span>
+        )}
 
-            ${
-              active
-                ? "w-10 opacity-100"
-                : "w-0 opacity-0"
-            }
-          `}
-        />
-
-        {/* =================================================
-            COUNT
-        ================================================== */}
-
-        {category.count !== undefined &&
-          category.count !== null && (
-            <span
-              className="
-                absolute
-                right-2.5
-                top-2.5
-                z-20
-                min-w-[24px]
-                rounded-full
-                bg-[#ed1c24]
-                px-1.5
-                py-1
-                text-center
-                text-[9px]
-                font-bold
-                leading-none
-                text-white
-                shadow-sm
-              "
-            >
-              {category.count}
-            </span>
-          )}
-
-        {/* =================================================
-            IMAGE
-        ================================================== */}
-
-        <div
-          className={`
-            relative
-            mx-auto
-            h-[76px]
-            w-[76px]
-            overflow-hidden
-            rounded-full
-            border-[3px]
-            bg-gray-50
-            transition-all
-            duration-500
-
-            sm:h-[88px]
-            sm:w-[88px]
-
-            ${
-              active
-                ? "border-[#ed1c24]/20 shadow-[0_8px_22px_rgba(237,28,36,0.18)]"
-                : "border-white shadow-[0_6px_18px_rgba(0,0,0,0.10)] group-hover:border-[#ed1c24]/15 group-hover:shadow-[0_8px_22px_rgba(0,0,0,0.14)]"
-            }
-          `}
-        >
-          <img
-            src={imageUrl}
-            alt={category.name}
-            loading="lazy"
-            decoding="async"
-            className="
-              h-full
-              w-full
-              object-cover
-              transition-transform
-              duration-500
-              ease-out
-              group-hover:scale-110
-            "
-            onError={(event) => {
-              event.currentTarget.onerror = null;
-              event.currentTarget.src = FALLBACK_IMAGE;
-            }}
-          />
-
-          {/* Subtle Image Overlay */}
+        {/* IMAGE & FLOATING ICON CONTAINER */}
+        <div className="relative mt-1">
           <div
-            className="
-              pointer-events-none
-              absolute
-              inset-0
-              rounded-full
-              bg-gradient-to-t
-              from-black/20
-              via-transparent
-              to-transparent
-              opacity-0
-              transition-opacity
-              duration-300
-              group-hover:opacity-100
-            "
-          />
+            className={`relative h-16 w-16 overflow-hidden rounded-full border-2 transition-transform duration-300 ease-out sm:h-20 sm:w-20 ${
+              active
+                ? "border-[#ed1c24] ring-4 ring-[#ed1c24]/10"
+                : "border-white shadow-sm ring-1 ring-gray-100 group-hover:scale-105"
+            }`}
+          >
+            <img
+              src={imageUrl}
+              alt={category.name}
+              loading="lazy"
+              decoding="async"
+              className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-110"
+              onError={(e) => {
+                e.currentTarget.onerror = null;
+                e.currentTarget.src = FALLBACK_IMAGE;
+              }}
+            />
+          </div>
+
+          {/* FLOATING ICON BADGE */}
+          <div
+            className={`absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full border shadow-sm transition-all duration-300 ${
+              active
+                ? "border-[#ed1c24] bg-[#ed1c24] text-white"
+                : "border-gray-100 bg-white text-gray-500 group-hover:border-[#fff1f1] group-hover:bg-[#fff1f1] group-hover:text-[#ed1c24]"
+            }`}
+          >
+            <Icon size={12} strokeWidth={2.5} />
+          </div>
         </div>
 
-        {/* =================================================
-            CATEGORY INFO
-        ================================================== */}
-
-        <div className="mt-3 text-center">
+        {/* TITLE */}
+        <div className="mt-3 w-full text-center">
           <h3
-            className={`
-              truncate
-              text-[12px]
-              font-extrabold
-              tracking-tight
-              transition-colors
-              duration-200
-              sm:text-[13px]
-
-              ${
-                active
-                  ? "text-[#ed1c24]"
-                  : "text-[#171717] group-hover:text-[#ed1c24]"
-              }
-            `}
+            className={`truncate font-poppins text-xs font-bold tracking-tight transition-colors ${
+              active ? "text-[#ed1c24]" : "text-gray-800 group-hover:text-[#ed1c24]"
+            }`}
           >
             {category.name}
           </h3>
-
-          {/* Small category icon */}
-          <div
-            className={`
-              mx-auto
-              mt-1.5
-              flex
-              h-5
-              w-5
-              items-center
-              justify-center
-              rounded-full
-              transition-all
-              duration-300
-
-              ${
-                active
-                  ? "bg-[#ed1c24] text-white"
-                  : "bg-gray-50 text-gray-400 group-hover:bg-[#fff1f1] group-hover:text-[#ed1c24]"
-              }
-            `}
-          >
-            <Icon size={11} strokeWidth={2.5} />
-          </div>
         </div>
-      </div>
-
-      {/* =====================================================
-          BOTTOM ACTIVE INDICATOR
-      ====================================================== */}
-
-      <div className="flex justify-center">
-        <span
-          className={`
-            mt-2
-            h-[3px]
-            rounded-full
-            bg-[#ed1c24]
-            transition-all
-            duration-300
-
-            ${
-              active
-                ? "w-8 opacity-100"
-                : "w-0 opacity-0 group-hover:w-6 group-hover:opacity-70"
-            }
-          `}
-        />
       </div>
     </button>
   );

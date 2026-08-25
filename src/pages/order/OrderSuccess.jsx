@@ -1,6 +1,6 @@
 // ─── OrderSuccess.jsx ────────────────────────────────────────────────────────
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Link, useLocation, Navigate } from "react-router-dom";
 import {
   Check,
@@ -14,348 +14,220 @@ import {
   ShieldCheck,
   Truck,
   Utensils,
+  CheckCircle2,
 } from "lucide-react";
 
 import Container from "../../components/common/Container";
 
+const STATUS_STEPS = [
+  { id: "confirmed", label: "Confirmed", desc: "Order received", icon: Check },
+  { id: "preparing", label: "Preparing", desc: "Kitchen is working", icon: Utensils },
+  { id: "delivered", label: "Delivered", desc: "Enjoy your meal", icon: Truck },
+];
+
 const OrderSuccess = () => {
   const location = useLocation();
-
-  // =========================================================
-  // ORDER DATA
-  // =========================================================
+  const [copied, setCopied] = useState(false);
 
   const order = location.state?.order;
 
-  // =========================================================
-  // PROTECT PAGE
-  // =========================================================
+  // Scroll to top on mount
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, []);
 
+  // Protect page if accessed without order data
   if (!order) {
     return <Navigate to="/menu" replace />;
   }
 
-  // =========================================================
-  // COPY ORDER ID
-  // =========================================================
-
+  // Handle Copy Order ID
   const handleCopyOrderId = async () => {
+    if (!order?.id) return;
     try {
       await navigator.clipboard.writeText(order.id);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
     } catch (error) {
       console.error("Unable to copy order ID:", error);
     }
   };
 
-  // =========================================================
-  // FORMAT DATE
-  // =========================================================
+  // Format Date and Time
+  const orderDateObj = order.createdAt ? new Date(order.createdAt) : new Date();
+  const formattedDate = orderDateObj.toLocaleDateString("en-PK", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+  const formattedTime = orderDateObj.toLocaleTimeString("en-PK", {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 
-  const formattedDate = new Date(order.createdAt).toLocaleDateString(
-    "en-PK",
-    {
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-    }
-  );
-
-  const formattedTime = new Date(order.createdAt).toLocaleTimeString(
-    "en-PK",
-    {
-      hour: "2-digit",
-      minute: "2-digit",
-    }
-  );
-
-  // =========================================================
-  // SCROLL TO TOP
-  // =========================================================
-
-  useEffect(() => {
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth",
-    });
-  }, []);
-
-  // =========================================================
-  // PAYMENT LABEL
-  // =========================================================
-
-  const paymentLabel =
-    order.paymentMethod === "online"
-      ? "Online Payment"
-      : "Cash on Delivery";
+  const paymentLabel = order.paymentMethod === "online" ? "Online Payment" : "Cash on Delivery";
+  const currentStatus = order.status?.toLowerCase() || "confirmed";
 
   return (
-    <main className="min-h-screen bg-[#fffaf7] mt-20">
-      {/* =====================================================
-          HERO / SUCCESS HEADER
-      ====================================================== */}
-
+    <main className="min-h-screen bg-[#fffaf7] pt-20">
+      {/* HERO / SUCCESS HEADER */}
       <section className="relative overflow-hidden border-b border-gray-100 bg-white">
-        {/* Decorative Background */}
         <div className="pointer-events-none absolute -left-24 -top-24 h-64 w-64 rounded-full bg-[#ed1c24]/5 blur-3xl" />
-
         <div className="pointer-events-none absolute -right-24 -top-20 h-72 w-72 rounded-full bg-[#c8922a]/10 blur-3xl" />
 
         <Container>
-          <div className="relative flex flex-col items-center py-12 text-center sm:py-16 lg:py-20">
+          <div className="relative flex flex-col items-center py-10 text-center sm:py-14 lg:py-16">
             {/* Success Icon */}
-
             <div className="relative">
               <div className="absolute inset-0 rounded-full bg-emerald-400/20 blur-2xl" />
-
-              <div className="relative flex h-24 w-24 items-center justify-center rounded-full border-8 border-emerald-50 bg-emerald-500 text-white shadow-[0_15px_40px_rgba(16,185,129,0.22)] sm:h-28 sm:w-28">
-                <Check
-                  size={48}
-                  strokeWidth={3}
-                  className="sm:h-14 sm:w-14"
-                />
+              <div className="relative flex h-20 w-20 items-center justify-center rounded-full border-4 border-emerald-50 bg-emerald-500 text-white shadow-xl sm:h-24 sm:w-24">
+                <Check size={40} strokeWidth={3} className="sm:h-12 sm:w-12" />
               </div>
             </div>
 
             {/* Heading */}
-
-            <div className="mt-7">
+            <div className="mt-6">
               <div className="mb-2 flex items-center justify-center gap-2">
-                <Utensils
-                  size={15}
-                  className="text-[#c8922a]"
-                />
-
-                <span className="font-poppins text-[10px] font-bold uppercase tracking-[0.2em] text-[#c8922a]">
+                <Utensils size={14} className="text-[#c8922a]" />
+                <span className="font-poppins text-xs font-bold uppercase tracking-[0.2em] text-[#c8922a]">
                   Lahori Darbar
                 </span>
-
-                <Utensils
-                  size={15}
-                  className="text-[#c8922a]"
-                />
+                <Utensils size={14} className="text-[#c8922a]" />
               </div>
 
               <h1 className="font-poppins text-3xl font-black tracking-tight text-[#171717] sm:text-4xl lg:text-5xl">
                 Order Confirmed!
               </h1>
 
-              <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-gray-500 sm:text-base">
-                Thank you for ordering from Lahori Darbar.
-                Your delicious meal is being prepared and will
-                be on its way shortly.
+              <p className="mx-auto mt-2 max-w-md text-xs leading-relaxed text-gray-500 sm:text-sm">
+                Thank you for ordering from Lahori Darbar. Your meal is being prepared and will be on its way shortly.
               </p>
             </div>
 
-            {/* Order ID */}
-
-            <div className="mt-7 flex flex-col items-center gap-2 sm:flex-row">
-              <div className="flex items-center gap-2 rounded-full border border-gray-200 bg-gray-50 px-4 py-2.5">
-                <ReceiptText
-                  size={15}
-                  className="text-[#ed1c24]"
-                />
-
-                <span className="font-poppins text-[11px] font-semibold text-gray-500">
-                  Order ID:
-                </span>
-
-                <span className="font-poppins text-[11px] font-black text-[#171717]">
-                  {order.id}
-                </span>
-
-                <button
-                  type="button"
-                  onClick={handleCopyOrderId}
-                  className="ml-1 flex h-6 w-6 items-center justify-center rounded-full text-gray-400 transition hover:bg-white hover:text-[#ed1c24]"
-                  aria-label="Copy order ID"
-                  title="Copy order ID"
-                >
-                  <Copy size={12} />
-                </button>
-              </div>
+            {/* Order ID Pill */}
+            <div className="mt-6 flex items-center gap-2 rounded-full border border-gray-200 bg-gray-50/80 px-4 py-2 backdrop-blur-sm">
+              <ReceiptText size={15} className="text-[#ed1c24]" />
+              <span className="font-poppins text-xs font-medium text-gray-500">Order ID:</span>
+              <span className="font-poppins text-xs font-bold text-[#171717]">{order.id}</span>
+              <button
+                type="button"
+                onClick={handleCopyOrderId}
+                className="ml-1 flex h-6 w-6 items-center justify-center rounded-full text-gray-400 transition hover:bg-white hover:text-[#ed1c24]"
+                aria-label="Copy order ID"
+                title="Copy order ID"
+              >
+                {copied ? <CheckCircle2 size={13} className="text-emerald-600" /> : <Copy size={13} />}
+              </button>
             </div>
           </div>
         </Container>
       </section>
 
-      {/* =====================================================
-          MAIN CONTENT
-      ====================================================== */}
-
-      <section className="py-8 sm:py-10 lg:py-14">
+      {/* MAIN CONTENT GRID */}
+      <section className="py-8 sm:py-10 lg:py-12">
         <Container>
-          <div className="grid gap-6 lg:grid-cols-[1fr_390px] xl:grid-cols-[1fr_420px]">
-            {/* =================================================
-                LEFT COLUMN
-            ================================================= */}
-
-            <div className="space-y-5">
-              {/* Order Status */}
-
-              <div className="rounded-[24px] border border-gray-100 bg-white p-5 shadow-[0_10px_35px_rgba(0,0,0,0.04)] sm:p-7">
+          <div className="grid gap-6 lg:grid-cols-[1fr_380px] xl:grid-cols-[1fr_400px]">
+            {/* LEFT COLUMN */}
+            <div className="space-y-6">
+              {/* Order Status Timeline */}
+              <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm sm:p-6">
                 <div className="flex items-center justify-between gap-4">
                   <div>
-                    <h2 className="font-poppins text-base font-black text-[#171717]">
-                      Order Status
-                    </h2>
-
-                    <p className="mt-1 text-[10px] text-gray-400">
-                      We&apos;ll keep you updated about your order.
-                    </p>
+                    <h2 className="font-poppins text-base font-black text-[#171717]">Order Status</h2>
+                    <p className="mt-0.5 text-xs text-gray-400">We&apos;ll keep you updated about your order.</p>
                   </div>
-
-                  <span className="rounded-full bg-amber-50 px-3 py-1.5 font-poppins text-[9px] font-bold text-amber-700">
+                  <span className="rounded-full bg-amber-50 px-3 py-1 font-poppins text-xs font-bold text-amber-700">
                     {order.status || "Pending"}
                   </span>
                 </div>
 
-                {/* Progress */}
-
+                {/* Progress Bar & Steps */}
                 <div className="mt-8">
                   <div className="relative">
-                    {/* Line */}
+                    {/* Background Progress Track */}
+                    <div className="absolute left-[15%] right-[15%] top-5 h-1 -translate-y-1/2 rounded-full bg-gray-100" />
+                    
+                    {/* Dynamic Active Line */}
+                    <div
+                      className="absolute left-[15%] top-5 h-1 -translate-y-1/2 rounded-full bg-emerald-500 transition-all duration-500"
+                      style={{
+                        width: currentStatus === "delivered" ? "70%" : currentStatus === "preparing" ? "35%" : "0%",
+                      }}
+                    />
 
-                    <div className="absolute left-[25px] right-[25px] top-5 h-1 rounded-full bg-gray-100 sm:left-[12%] sm:right-[12%]" />
+                    <div className="relative grid grid-cols-3 gap-2">
+                      {STATUS_STEPS.map((step, index) => {
+                        const StepIcon = step.icon;
+                        const isCompleted = index === 0 || (currentStatus === "preparing" && index <= 1) || currentStatus === "delivered";
+                        const isCurrent = (currentStatus === "confirmed" && index === 0) || (currentStatus === "preparing" && index === 1) || (currentStatus === "delivered" && index === 2);
 
-                    {/* Active Line */}
-
-                    <div className="absolute left-[25px] top-5 h-1 w-[12%] rounded-full bg-emerald-500 sm:left-[12%] sm:w-[20%]" />
-
-                    <div className="relative grid grid-cols-3 gap-3">
-                      {/* Confirmed */}
-
-                      <div className="flex flex-col items-center text-center">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-500 text-white shadow-md">
-                          <Check size={17} strokeWidth={3} />
-                        </div>
-
-                        <p className="mt-3 font-poppins text-[10px] font-black text-[#171717]">
-                          Confirmed
-                        </p>
-
-                        <p className="mt-1 text-[9px] text-gray-400">
-                          Order received
-                        </p>
-                      </div>
-
-                      {/* Preparing */}
-
-                      <div className="flex flex-col items-center text-center">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-amber-100 text-amber-600">
-                          <Utensils size={17} />
-                        </div>
-
-                        <p className="mt-3 font-poppins text-[10px] font-black text-[#171717]">
-                          Preparing
-                        </p>
-
-                        <p className="mt-1 text-[9px] text-gray-400">
-                          Kitchen is working
-                        </p>
-                      </div>
-
-                      {/* Delivered */}
-
-                      <div className="flex flex-col items-center text-center">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-100 text-gray-400">
-                          <Truck size={17} />
-                        </div>
-
-                        <p className="mt-3 font-poppins text-[10px] font-black text-gray-500">
-                          Delivered
-                        </p>
-
-                        <p className="mt-1 text-[9px] text-gray-400">
-                          Enjoy your meal
-                        </p>
-                      </div>
+                        return (
+                          <div key={step.id} className="flex flex-col items-center text-center">
+                            <div
+                              className={`flex h-10 w-10 items-center justify-center rounded-full transition-all ${
+                                isCompleted
+                                  ? "bg-emerald-500 text-white shadow-md shadow-emerald-200"
+                                  : isCurrent
+                                  ? "bg-amber-500 text-white shadow-md shadow-amber-200"
+                                  : "bg-gray-100 text-gray-400"
+                              }`}
+                            >
+                              <StepIcon size={18} strokeWidth={2.5} />
+                            </div>
+                            <p className="mt-3 font-poppins text-xs font-bold text-[#171717]">{step.label}</p>
+                            <p className="mt-0.5 text-[10px] text-gray-400">{step.desc}</p>
+                          </div>
+                        );
+                      })}
                     </div>
                   </div>
                 </div>
               </div>
 
-              {/* =================================================
-                  ORDER ITEMS
-              ================================================= */}
-
-              <div className="overflow-hidden rounded-[24px] border border-gray-100 bg-white shadow-[0_10px_35px_rgba(0,0,0,0.04)]">
-                {/* Header */}
-
-                <div className="flex items-center justify-between border-b border-gray-100 px-5 py-5 sm:px-7">
+              {/* Order Items */}
+              <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
+                <div className="flex items-center justify-between border-b border-gray-100 px-5 py-4 sm:px-6">
                   <div>
-                    <h2 className="font-poppins text-base font-black text-[#171717]">
-                      Your Order
-                    </h2>
-
-                    <p className="mt-1 text-[10px] text-gray-400">
-                      {order.items?.length || 0}{" "}
-                      {order.items?.length === 1
-                        ? "item"
-                        : "items"}{" "}
-                      ordered
+                    <h2 className="font-poppins text-base font-black text-[#171717]">Your Order</h2>
+                    <p className="mt-0.5 text-xs text-gray-400">
+                      {order.items?.length || 0} {order.items?.length === 1 ? "item" : "items"} ordered
                     </p>
                   </div>
-
-                  <ShoppingBag
-                    size={19}
-                    className="text-[#ed1c24]"
-                  />
+                  <ShoppingBag size={20} className="text-[#ed1c24]" />
                 </div>
 
-                {/* Items */}
-
                 <div className="divide-y divide-gray-100">
-                  {order.items?.map((item) => (
-                    <div
-                      key={item.id}
-                      className="flex gap-4 px-5 py-5 sm:px-7"
-                    >
-                      {/* Image */}
-
-                      <div className="h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-[#fff5f5] sm:h-20 sm:w-20">
+                  {order.items?.map((item, idx) => (
+                    <div key={item.id || idx} className="flex gap-4 px-5 py-4 sm:px-6">
+                      <div className="h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-[#fff5f5] p-1.5 sm:h-18 sm:w-18">
                         <img
-                          src={item.image}
+                          src={item.image || "/placeholder-food.png"}
                           alt={item.name}
-                          className="h-full w-full object-contain p-1.5"
+                          className="h-full w-full object-contain"
                         />
                       </div>
 
-                      {/* Details */}
-
-                      <div className="min-w-0 flex-1">
-                        <div className="flex flex-col justify-between gap-2 sm:flex-row">
+                      <div className="flex flex-1 flex-col justify-between">
+                        <div className="flex justify-between gap-2">
                           <div>
-                            <h3 className="line-clamp-2 font-poppins text-xs font-black leading-5 text-[#171717] sm:text-sm">
+                            <h3 className="line-clamp-1 font-poppins text-xs font-bold text-[#171717] sm:text-sm">
                               {item.name}
                             </h3>
-
                             {item.category && (
-                              <p className="mt-1 text-[9px] font-medium text-gray-400">
-                                {item.category}
-                              </p>
+                              <p className="text-[10px] text-gray-400">{item.category}</p>
                             )}
                           </div>
-
-                          <p className="shrink-0 font-poppins text-sm font-black text-[#ed1c24]">
-                            Rs.{" "}
-                            {(
-                              Number(item.price) *
-                              Number(item.quantity)
-                            ).toLocaleString("en-PK")}
+                          <p className="shrink-0 font-poppins text-xs font-bold text-[#ed1c24] sm:text-sm">
+                            Rs. {(Number(item.price) * Number(item.quantity)).toLocaleString("en-PK")}
                           </p>
                         </div>
 
-                        <div className="mt-3 flex items-center justify-between">
-                          <span className="rounded-lg bg-gray-50 px-2.5 py-1 font-poppins text-[9px] font-bold text-gray-500">
+                        <div className="flex items-center justify-between text-[11px]">
+                          <span className="rounded-md bg-gray-100 px-2 py-0.5 font-medium text-gray-600">
                             Qty: {item.quantity}
                           </span>
-
-                          <span className="text-[9px] font-medium text-gray-400">
-                            Rs.{" "}
-                            {Number(item.price).toLocaleString(
-                              "en-PK"
-                            )}{" "}
-                            each
+                          <span className="text-gray-400">
+                            Rs. {Number(item.price).toLocaleString("en-PK")} each
                           </span>
                         </div>
                       </div>
@@ -364,229 +236,119 @@ const OrderSuccess = () => {
                 </div>
               </div>
 
-              {/* =================================================
-                  DELIVERY INFORMATION
-              ================================================= */}
-
-              <div className="rounded-[24px] border border-gray-100 bg-white p-5 shadow-[0_10px_35px_rgba(0,0,0,0.04)] sm:p-7">
+              {/* Delivery Info */}
+              <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm sm:p-6">
                 <div className="flex items-center gap-3">
                   <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#fff1f1] text-[#ed1c24]">
-                    <MapPin size={18} />
+                    <MapPin size={20} />
                   </div>
-
                   <div>
-                    <h2 className="font-poppins text-base font-black text-[#171717]">
-                      Delivery Details
-                    </h2>
-
-                    <p className="mt-0.5 text-[10px] text-gray-400">
-                      Your order will be delivered here
-                    </p>
+                    <h2 className="font-poppins text-base font-black text-[#171717]">Delivery Details</h2>
+                    <p className="mt-0.5 text-xs text-gray-400">Destination for your order</p>
                   </div>
                 </div>
 
-                <div className="mt-6 grid gap-4 sm:grid-cols-2">
-                  {/* Customer */}
-
+                <div className="mt-5 grid gap-4 sm:grid-cols-2">
                   <div className="rounded-xl bg-gray-50 p-4">
-                    <p className="text-[9px] font-bold uppercase tracking-wider text-gray-400">
-                      Customer
-                    </p>
-
-                    <p className="mt-2 font-poppins text-xs font-black text-[#171717]">
-                      {order.customer?.name}
-                    </p>
-
-                    <div className="mt-1 flex items-center gap-1.5 text-[10px] text-gray-500">
-                      <Phone size={11} />
-                      {order.customer?.phone}
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-gray-400">Customer</p>
+                    <p className="mt-1 font-poppins text-xs font-bold text-[#171717]">{order.customer?.name || "N/A"}</p>
+                    <div className="mt-1 flex items-center gap-1.5 text-xs text-gray-500">
+                      <Phone size={12} />
+                      {order.customer?.phone || "N/A"}
                     </div>
                   </div>
 
-                  {/* Address */}
-
                   <div className="rounded-xl bg-gray-50 p-4">
-                    <p className="text-[9px] font-bold uppercase tracking-wider text-gray-400">
-                      Delivery Address
-                    </p>
-
-                    <p className="mt-2 font-poppins text-xs font-black text-[#171717]">
-                      {order.customer?.city}
-                    </p>
-
-                    <p className="mt-1 line-clamp-2 text-[10px] leading-5 text-gray-500">
-                      {order.customer?.address}
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-gray-400">Address</p>
+                    <p className="mt-1 font-poppins text-xs font-bold text-[#171717]">{order.customer?.city || "Lahore"}</p>
+                    <p className="mt-0.5 line-clamp-2 text-xs leading-relaxed text-gray-500">
+                      {order.customer?.address || "No address provided"}
                     </p>
                   </div>
                 </div>
 
-                {/* Notes */}
-
                 {order.customer?.notes && (
-                  <div className="mt-4 rounded-xl border border-amber-100 bg-amber-50 p-4">
-                    <p className="text-[9px] font-bold uppercase tracking-wider text-amber-600">
-                      Order Notes
-                    </p>
-
-                    <p className="mt-2 text-xs leading-5 text-amber-800">
-                      {order.customer.notes}
-                    </p>
+                  <div className="mt-4 rounded-xl border border-amber-200/60 bg-amber-50/50 p-3.5">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-amber-700">Order Notes</p>
+                    <p className="mt-1 text-xs text-amber-900">{order.customer.notes}</p>
                   </div>
                 )}
               </div>
             </div>
 
-            {/* =================================================
-                RIGHT COLUMN
-            ================================================= */}
-
+            {/* RIGHT COLUMN (STICKY SUMMARY) */}
             <div className="lg:sticky lg:top-24 lg:self-start">
-              <div className="overflow-hidden rounded-[24px] border border-gray-100 bg-white shadow-[0_15px_45px_rgba(0,0,0,0.06)]">
-                {/* Summary Header */}
-
-                <div className="border-b border-gray-100 px-5 py-5 sm:px-6">
-                  <h2 className="font-poppins text-base font-black text-[#171717]">
-                    Order Summary
-                  </h2>
-
-                  <p className="mt-1 text-[10px] text-gray-400">
-                    Thank you for choosing Lahori Darbar
-                  </p>
+              <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
+                <div className="border-b border-gray-100 px-5 py-4 sm:px-6">
+                  <h2 className="font-poppins text-base font-black text-[#171717]">Order Summary</h2>
+                  <p className="mt-0.5 text-xs text-gray-400">Lahori Darbar Receipt</p>
                 </div>
 
-                {/* Date / Payment */}
-
-                <div className="grid grid-cols-2 gap-3 px-5 py-5 sm:px-6">
+                {/* Date & Payment Badges */}
+                <div className="grid grid-cols-2 gap-3 px-5 py-4 sm:px-6">
                   <div className="rounded-xl bg-gray-50 p-3">
-                    <p className="text-[9px] font-bold uppercase tracking-wide text-gray-400">
-                      Order Date
-                    </p>
-
-                    <p className="mt-1.5 font-poppins text-[10px] font-bold text-[#171717]">
-                      {formattedDate}
-                    </p>
-
-                    <p className="mt-0.5 text-[9px] text-gray-400">
-                      {formattedTime}
-                    </p>
+                    <p className="text-[10px] font-bold uppercase text-gray-400">Order Date</p>
+                    <p className="mt-1 font-poppins text-xs font-bold text-[#171717]">{formattedDate}</p>
+                    <p className="text-[10px] text-gray-400">{formattedTime}</p>
                   </div>
 
                   <div className="rounded-xl bg-gray-50 p-3">
-                    <p className="text-[9px] font-bold uppercase tracking-wide text-gray-400">
-                      Payment
-                    </p>
-
-                    <p className="mt-1.5 font-poppins text-[10px] font-bold text-[#171717]">
-                      {paymentLabel}
-                    </p>
-
-                    <p className="mt-0.5 text-[9px] text-emerald-600">
-                      {order.paymentMethod === "online"
-                        ? "Paid online"
-                        : "Pay on delivery"}
+                    <p className="text-[10px] font-bold uppercase text-gray-400">Payment</p>
+                    <p className="mt-1 font-poppins text-xs font-bold text-[#171717]">{paymentLabel}</p>
+                    <p className={`text-[10px] font-medium ${order.paymentMethod === "online" ? "text-emerald-600" : "text-amber-600"}`}>
+                      {order.paymentMethod === "online" ? "Paid online" : "Pay on delivery"}
                     </p>
                   </div>
                 </div>
 
-                {/* Price */}
-
-                <div className="border-t border-gray-100 px-5 py-5 sm:px-6">
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-medium text-gray-500">
-                        Subtotal
-                      </span>
-
-                      <span className="font-poppins text-xs font-bold text-gray-800">
-                        Rs.{" "}
-                        {Number(order.subtotal).toLocaleString(
-                          "en-PK"
-                        )}
+                {/* Price Breakdown */}
+                <div className="border-t border-gray-100 px-5 py-4 sm:px-6">
+                  <div className="space-y-2.5">
+                    <div className="flex justify-between text-xs text-gray-600">
+                      <span>Subtotal</span>
+                      <span className="font-bold text-gray-800">
+                        Rs. {Number(order.subtotal || 0).toLocaleString("en-PK")}
                       </span>
                     </div>
 
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-medium text-gray-500">
-                        Delivery Fee
-                      </span>
-
-                      <span className="font-poppins text-xs font-bold text-gray-800">
-                        Rs.{" "}
-                        {Number(order.deliveryFee).toLocaleString(
-                          "en-PK"
-                        )}
+                    <div className="flex justify-between text-xs text-gray-600">
+                      <span>Delivery Fee</span>
+                      <span className="font-bold text-gray-800">
+                        Rs. {Number(order.deliveryFee || 0).toLocaleString("en-PK")}
                       </span>
                     </div>
 
-                    <div className="my-4 h-px bg-gray-100" />
+                    <div className="my-2 h-px bg-gray-100" />
 
-                    <div className="flex items-center justify-between">
-                      <span className="font-poppins text-sm font-black text-[#171717]">
-                        Total Paid
-                      </span>
-
-                      <span className="font-poppins text-xl font-black text-[#ed1c24]">
-                        Rs.{" "}
-                        {Number(order.grandTotal).toLocaleString(
-                          "en-PK"
-                        )}
+                    <div className="flex justify-between items-center">
+                      <span className="font-poppins text-sm font-black text-[#171717]">Total Paid</span>
+                      <span className="font-poppins text-lg font-black text-[#ed1c24]">
+                        Rs. {Number(order.grandTotal || 0).toLocaleString("en-PK")}
                       </span>
                     </div>
                   </div>
                 </div>
 
-                {/* Delivery Estimate */}
-
-                <div className="border-t border-gray-100 px-5 py-5 sm:px-6">
-                  <div className="rounded-2xl border border-[#f3dfae] bg-[#fffaf0] p-4">
-                    <div className="flex items-center gap-3">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#fff0c7] text-[#c8922a]">
-                        <Clock3 size={18} />
-                      </div>
-
-                      <div>
-                        <p className="font-poppins text-[10px] font-black text-gray-900">
-                          Estimated Delivery
-                        </p>
-
-                        <p className="mt-1 text-[10px] leading-4 text-gray-500">
-                          Your order should arrive within
-                          <span className="font-bold text-gray-700">
-                            {" "}
-                            25–35 minutes
-                          </span>
-                          .
-                        </p>
-                      </div>
+                {/* Estimated Delivery Banner */}
+                <div className="border-t border-gray-100 px-5 py-4 sm:px-6">
+                  <div className="flex items-center gap-3 rounded-xl border border-amber-200/80 bg-[#fffaf0] p-3.5">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#fff0c7] text-[#c8922a]">
+                      <Clock3 size={18} />
+                    </div>
+                    <div>
+                      <p className="font-poppins text-xs font-bold text-gray-900">Estimated Delivery</p>
+                      <p className="text-[11px] text-gray-500">
+                        Arriving in <span className="font-bold text-gray-800">25–35 minutes</span>
+                      </p>
                     </div>
                   </div>
                 </div>
 
-                {/* Buttons */}
-
+                {/* CTA Buttons */}
                 <div className="space-y-2.5 border-t border-gray-100 p-5 sm:p-6">
                   <Link
                     to="/profile/orders"
-                    className="
-                      flex
-                      h-12
-                      w-full
-                      items-center
-                      justify-center
-                      gap-2
-                      rounded-xl
-                      bg-[#ed1c24]
-                      px-5
-                      font-poppins
-                      text-xs
-                      font-black
-                      text-white
-                      shadow-[0_10px_25px_rgba(237,28,36,0.22)]
-                      transition-all
-                      hover:-translate-y-0.5
-                      hover:bg-[#c91017]
-                      hover:shadow-[0_14px_30px_rgba(237,28,36,0.28)]
-                    "
+                    className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#ed1c24] font-poppins text-xs font-bold text-white shadow-md shadow-red-200 transition-all hover:bg-[#c91017]"
                   >
                     <ReceiptText size={16} />
                     View My Orders
@@ -595,71 +357,35 @@ const OrderSuccess = () => {
 
                   <Link
                     to="/menu"
-                    className="
-                      flex
-                      h-12
-                      w-full
-                      items-center
-                      justify-center
-                      gap-2
-                      rounded-xl
-                      border
-                      border-gray-200
-                      bg-white
-                      px-5
-                      font-poppins
-                      text-xs
-                      font-bold
-                      text-gray-700
-                      transition
-                      hover:border-[#ed1c24]
-                      hover:bg-[#fff8f8]
-                      hover:text-[#ed1c24]
-                    "
+                    className="flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white font-poppins text-xs font-bold text-gray-700 transition hover:border-[#ed1c24] hover:bg-red-50/30 hover:text-[#ed1c24]"
                   >
                     <ShoppingBag size={16} />
                     Continue Shopping
                   </Link>
                 </div>
 
-                {/* Security */}
-
-                <div className="flex items-center justify-center gap-2 border-t border-gray-100 bg-gray-50 px-5 py-4">
-                  <ShieldCheck
-                    size={14}
-                    className="text-emerald-600"
-                  />
-
-                  <span className="text-center text-[9px] font-medium text-gray-400">
-                    Your order information is safe and secure
-                  </span>
+                {/* Security Footer */}
+                <div className="flex items-center justify-center gap-2 border-t border-gray-100 bg-gray-50/50 px-5 py-3">
+                  <ShieldCheck size={14} className="text-emerald-600" />
+                  <span className="text-[10px] font-medium text-gray-400">Order verified and protected</span>
                 </div>
               </div>
 
-              {/* =================================================
-                  NEED HELP
-              ================================================= */}
-
-              <div className="mt-4 rounded-2xl border border-gray-100 bg-white p-5">
+              {/* Support Card */}
+              <div className="mt-4 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
                 <div className="flex items-center gap-3">
                   <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#fff1f1] text-[#ed1c24]">
-                    <Phone size={15} />
+                    <Phone size={16} />
                   </div>
-
                   <div>
-                    <p className="font-poppins text-[10px] font-black text-[#171717]">
-                      Need Help?
-                    </p>
-
-                    <p className="mt-0.5 text-[9px] text-gray-400">
-                      Contact our support team
-                    </p>
+                    <p className="font-poppins text-xs font-bold text-[#171717]">Need Assistance?</p>
+                    <p className="text-[10px] text-gray-400">Reach out to our helpline</p>
                   </div>
                 </div>
 
                 <a
                   href="tel:111666111"
-                  className="mt-4 flex items-center justify-center gap-2 rounded-xl bg-gray-50 py-3 font-poppins text-[10px] font-bold text-gray-700 transition hover:bg-[#fff1f1] hover:text-[#ed1c24]"
+                  className="mt-3 flex items-center justify-center gap-2 rounded-xl bg-gray-50 py-2.5 font-poppins text-xs font-bold text-gray-700 transition hover:bg-[#fff1f1] hover:text-[#ed1c24]"
                 >
                   <Phone size={13} />
                   111-666-111
@@ -670,26 +396,18 @@ const OrderSuccess = () => {
         </Container>
       </section>
 
-      {/* =====================================================
-          BOTTOM CTA
-      ====================================================== */}
-
-      <section className="border-t border-gray-100 bg-white">
+      {/* BOTTOM CTA */}
+      <section className="border-t border-gray-100 bg-white py-8">
         <Container>
-          <div className="flex flex-col items-center justify-between gap-5 py-8 text-center sm:flex-row sm:text-left">
+          <div className="flex flex-col items-center justify-between gap-4 text-center sm:flex-row sm:text-left">
             <div>
-              <p className="font-poppins text-sm font-black text-[#171717]">
-                Craving something else?
-              </p>
-
-              <p className="mt-1 text-[10px] text-gray-400">
-                Explore more delicious dishes from our menu.
-              </p>
+              <p className="font-poppins text-base font-black text-[#171717]">Craving something else?</p>
+              <p className="mt-0.5 text-xs text-gray-400">Explore more delicious authentic dishes from our full menu.</p>
             </div>
 
             <Link
               to="/menu"
-              className="inline-flex items-center gap-2 rounded-xl bg-[#171717] px-5 py-3 font-poppins text-xs font-bold text-white transition hover:bg-[#ed1c24]"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#171717] px-5 py-2.5 font-poppins text-xs font-bold text-white transition hover:bg-[#ed1c24]"
             >
               Explore Menu
               <ArrowRight size={15} />

@@ -21,27 +21,54 @@ import { NAV_LINKS } from "../../constants";
 import { useCart } from "../../context/CartContext";
 import { useAuth } from "../../context/AuthContext";
 
+// Login Popup
+import Login from "../../pages/Auth/Login";
+
+
 const Navbar = () => {
+  /* ==========================================================
+     STATES
+  ========================================================== */
+
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [profileOpen, setProfileOpen] = useState(false);
-const { itemCount } = useCart();
-  const { user, logout, isAuthenticated } = useAuth();
+  const [loginOpen, setLoginOpen] = useState(false);
+
+  /* ==========================================================
+     CONTEXT
+  ========================================================== */
+
+  const { itemCount } = useCart();
+
+  const {
+    user,
+    logout,
+    isAuthenticated,
+  } = useAuth();
+
+  /* ==========================================================
+     ROUTER
+  ========================================================== */
 
   const navigate = useNavigate();
+
   const profileRef = useRef(null);
 
   /* ==========================================================
      SCROLL
   ========================================================== */
+
   useEffect(() => {
     const handleScroll = () => {
       setScrolled(window.scrollY > 20);
     };
 
-    window.addEventListener("scroll", handleScroll, { passive: true });
+    window.addEventListener("scroll", handleScroll, {
+      passive: true,
+    });
 
     return () => {
       window.removeEventListener("scroll", handleScroll);
@@ -51,6 +78,7 @@ const { itemCount } = useCart();
   /* ==========================================================
      CLOSE PROFILE WHEN CLICKING OUTSIDE
   ========================================================== */
+
   useEffect(() => {
     const handleOutsideClick = (event) => {
       if (
@@ -61,18 +89,25 @@ const { itemCount } = useCart();
       }
     };
 
-    document.addEventListener("mousedown", handleOutsideClick);
+    document.addEventListener(
+      "mousedown",
+      handleOutsideClick
+    );
 
     return () => {
-      document.removeEventListener("mousedown", handleOutsideClick);
+      document.removeEventListener(
+        "mousedown",
+        handleOutsideClick
+      );
     };
   }, []);
 
   /* ==========================================================
      LOCK BODY SCROLL
   ========================================================== */
+
   useEffect(() => {
-    if (menuOpen || searchOpen) {
+    if (menuOpen || searchOpen || loginOpen) {
       document.body.style.overflow = "hidden";
     } else {
       document.body.style.overflow = "";
@@ -81,30 +116,39 @@ const { itemCount } = useCart();
     return () => {
       document.body.style.overflow = "";
     };
-  }, [menuOpen, searchOpen]);
+  }, [menuOpen, searchOpen, loginOpen]);
 
   /* ==========================================================
      ESC KEY
   ========================================================== */
+
   useEffect(() => {
     const handleKeyDown = (event) => {
       if (event.key === "Escape") {
         setMenuOpen(false);
         setSearchOpen(false);
         setProfileOpen(false);
+        setLoginOpen(false);
       }
     };
 
-    document.addEventListener("keydown", handleKeyDown);
+    document.addEventListener(
+      "keydown",
+      handleKeyDown
+    );
 
     return () => {
-      document.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener(
+        "keydown",
+        handleKeyDown
+      );
     };
   }, []);
 
   /* ==========================================================
      SEARCH
   ========================================================== */
+
   const handleSearch = (event) => {
     event.preventDefault();
 
@@ -112,7 +156,9 @@ const { itemCount } = useCart();
 
     if (!query) return;
 
-    navigate(`/menu?q=${encodeURIComponent(query)}`);
+    navigate(
+      `/menu?q=${encodeURIComponent(query)}`
+    );
 
     setSearchQuery("");
     setSearchOpen(false);
@@ -121,7 +167,36 @@ const { itemCount } = useCart();
   /* ==========================================================
      MOBILE MENU CLOSE
   ========================================================== */
+
   const closeMobileMenu = () => {
+    setMenuOpen(false);
+  };
+
+  /* ==========================================================
+     OPEN LOGIN
+  ========================================================== */
+
+  const openLogin = () => {
+    setMenuOpen(false);
+    setProfileOpen(false);
+    setLoginOpen(true);
+  };
+
+  /* ==========================================================
+     CLOSE LOGIN
+  ========================================================== */
+
+  const closeLogin = () => {
+    setLoginOpen(false);
+  };
+
+  /* ==========================================================
+     LOGOUT
+  ========================================================== */
+
+  const handleLogout = () => {
+    logout();
+    setProfileOpen(false);
     setMenuOpen(false);
   };
 
@@ -130,6 +205,7 @@ const { itemCount } = useCart();
       {/* ======================================================
           TOP INFO BAR
       ======================================================= */}
+
       <div
         className={`
           hidden
@@ -150,13 +226,17 @@ const { itemCount } = useCart();
       >
         <div className="border-b border-[#7d1a1f]/20 bg-[#8f1117]">
           <div className="mx-auto flex h-9 max-w-[1500px] items-center justify-between px-6 xl:px-8">
-            {/* Left */}
+
+            {/* LEFT */}
+
             <div className="flex items-center gap-6 text-[11px] font-medium text-white/80">
+
               <span className="flex items-center gap-1.5">
                 <Utensils
                   size={12}
                   className="text-[#f2b705]"
                 />
+
                 Authentic Pakistani Cuisine
               </span>
 
@@ -167,36 +247,47 @@ const { itemCount } = useCart();
                   size={12}
                   className="text-[#f2b705]"
                 />
+
                 Open Daily • 11:00 AM – 12:00 AM
               </span>
+
             </div>
 
-            {/* Right */}
+            {/* RIGHT */}
+
             <div className="flex items-center gap-5 text-[11px] font-medium text-white/80">
+
               <span className="flex items-center gap-1">
+
                 <Star
                   size={12}
                   className="fill-[#f2b705] text-[#f2b705]"
                 />
+
                 <Star
                   size={12}
                   className="fill-[#f2b705] text-[#f2b705]"
                 />
+
                 <Star
                   size={12}
                   className="fill-[#f2b705] text-[#f2b705]"
                 />
+
                 <Star
                   size={12}
                   className="fill-[#f2b705] text-[#f2b705]"
                 />
+
                 <Star
                   size={12}
                   className="text-white/30"
                 />
+
                 <span className="ml-1 text-white/85">
                   4.8 / 5
                 </span>
+
               </span>
 
               <span className="h-3 w-px bg-white/15" />
@@ -215,6 +306,7 @@ const { itemCount } = useCart();
                 <MapPin size={12} />
                 Gulberg, Lahore
               </span>
+
             </div>
           </div>
         </div>
@@ -223,6 +315,7 @@ const { itemCount } = useCart();
       {/* ======================================================
           MAIN NAVBAR
       ======================================================= */}
+
       <header
         className={`
           fixed
@@ -239,16 +332,20 @@ const { itemCount } = useCart();
         `}
       >
         <div className="mx-auto h-full max-w-[1500px] px-4 sm:px-6 lg:px-8">
+
           <div className="flex h-full items-center justify-between gap-5">
+
             {/* ==================================================
                 LOGO
             =================================================== */}
+
             <Link
               to="/"
               onClick={closeMobileMenu}
               className="group flex shrink-0 items-center gap-2.5"
             >
               <div className="relative">
+
                 <div
                   className="
                     absolute
@@ -283,9 +380,11 @@ const { itemCount } = useCart();
                     LD
                   </span>
                 </div>
+
               </div>
 
               <div className="hidden sm:block">
+
                 <p className="font-poppins text-[17px] font-extrabold leading-none tracking-[-0.3px] text-[#171717]">
                   Lahori Darbar
                 </p>
@@ -293,14 +392,18 @@ const { itemCount } = useCart();
                 <span className="mt-1 block font-poppins text-[8px] font-semibold uppercase tracking-[0.23em] text-[#c8922a]">
                   Premium Dining
                 </span>
+
               </div>
             </Link>
 
             {/* ==================================================
                 DESKTOP NAV
             =================================================== */}
+
             <nav className="hidden items-center lg:flex">
+
               <div className="flex items-center rounded-2xl border border-gray-100 bg-[#fafafa] p-1">
+
                 {NAV_LINKS.map((link) => (
                   <NavLink
                     key={link.path}
@@ -329,14 +432,18 @@ const { itemCount } = useCart();
                     {link.label}
                   </NavLink>
                 ))}
+
               </div>
             </nav>
 
             {/* ==================================================
                 ACTIONS
             =================================================== */}
+
             <div className="flex items-center gap-1">
-              {/* Search */}
+
+              {/* SEARCH */}
+
               <button
                 type="button"
                 onClick={() => setSearchOpen(true)}
@@ -357,10 +464,8 @@ const { itemCount } = useCart();
                 <Search size={19} />
               </button>
 
-              {/* Wishlist */}
-           
+              {/* CART */}
 
-              {/* Cart */}
               <Link
                 to="/cart"
                 className="
@@ -401,21 +506,30 @@ const { itemCount } = useCart();
                       shadow-md
                     "
                   >
-                    {itemCount > 99 ? "99+" : itemCount}
+                    {itemCount > 99
+                      ? "99+"
+                      : itemCount}
                   </span>
                 )}
               </Link>
 
-              {/* Profile */}
+              {/* ==================================================
+                  DESKTOP PROFILE / LOGIN
+              =================================================== */}
+
               {isAuthenticated ? (
+
                 <div
                   className="relative hidden md:block"
                   ref={profileRef}
                 >
+
                   <button
                     type="button"
                     onClick={() =>
-                      setProfileOpen((prev) => !prev)
+                      setProfileOpen(
+                        (prev) => !prev
+                      )
                     }
                     className="
                       flex
@@ -428,18 +542,25 @@ const { itemCount } = useCart();
                       hover:bg-gray-50
                     "
                   >
+
                     <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#fff1f1] text-sm font-bold text-[#ed1c24]">
-                      {user?.name?.charAt(0)?.toUpperCase() || "U"}
+                      {user?.name
+                        ?.charAt(0)
+                        ?.toUpperCase() || "U"}
                     </div>
 
-                    <div className="hidden xl:block text-left">
+                    <div className="hidden text-left xl:block">
+
                       <p className="max-w-[90px] truncate font-poppins text-xs font-bold text-[#171717]">
-                        {user?.name?.split(" ")[0]}
+                        {user?.name
+                          ?.split(" ")[0] ||
+                          "User"}
                       </p>
 
                       <span className="font-poppins text-[9px] font-medium text-gray-400">
                         My Account
                       </span>
+
                     </div>
 
                     <ChevronDown
@@ -454,9 +575,11 @@ const { itemCount } = useCart();
                         }
                       `}
                     />
+
                   </button>
 
-                  {/* Profile Dropdown */}
+                  {/* PROFILE DROPDOWN */}
+
                   {profileOpen && (
                     <div
                       className="
@@ -472,7 +595,9 @@ const { itemCount } = useCart();
                         shadow-[0_16px_50px_rgba(0,0,0,0.14)]
                       "
                     >
+
                       <div className="border-b border-gray-100 px-5 py-4">
+
                         <p className="font-poppins text-sm font-bold text-[#171717]">
                           {user?.name}
                         </p>
@@ -480,9 +605,11 @@ const { itemCount } = useCart();
                         <p className="mt-0.5 truncate font-poppins text-[10px] text-gray-400">
                           {user?.email}
                         </p>
+
                       </div>
 
                       <div className="p-2">
+
                         {[
                           {
                             to: "/profile",
@@ -499,9 +626,10 @@ const { itemCount } = useCart();
                             label: "Reservations",
                             icon: Clock,
                           },
-                        
                         ].map((item) => {
-                          const Icon = item.icon;
+
+                          const Icon =
+                            item.icon;
 
                           return (
                             <Link
@@ -527,19 +655,19 @@ const { itemCount } = useCart();
                               "
                             >
                               <Icon size={15} />
+
                               {item.label}
                             </Link>
                           );
                         })}
+
                       </div>
 
                       <div className="border-t border-gray-100 p-2">
+
                         <button
                           type="button"
-                          onClick={() => {
-                            logout();
-                            setProfileOpen(false);
-                          }}
+                          onClick={handleLogout}
                           className="
                             flex
                             w-full
@@ -559,13 +687,21 @@ const { itemCount } = useCart();
                           <LogOut size={15} />
                           Sign Out
                         </button>
+
                       </div>
+
                     </div>
                   )}
+
                 </div>
+
               ) : (
-                <Link
-                  to="/login"
+
+                /* LOGIN BUTTON */
+
+                <button
+                  type="button"
+                  onClick={openLogin}
                   className="
                     hidden
                     items-center
@@ -585,10 +721,11 @@ const { itemCount } = useCart();
                 >
                   <User size={17} />
                   Login
-                </Link>
+                </button>
               )}
 
-              {/* Order */}
+              {/* ORDER NOW */}
+
               <button
                 type="button"
                 onClick={() => navigate("/menu")}
@@ -616,11 +753,14 @@ const { itemCount } = useCart();
                 Order Now
               </button>
 
-              {/* Mobile Menu */}
+              {/* MOBILE MENU BUTTON */}
+
               <button
                 type="button"
                 onClick={() =>
-                  setMenuOpen((prev) => !prev)
+                  setMenuOpen(
+                    (prev) => !prev
+                  )
                 }
                 className="
                   ml-1
@@ -643,6 +783,7 @@ const { itemCount } = useCart();
                   <Menu size={22} />
                 )}
               </button>
+
             </div>
           </div>
         </div>
@@ -651,9 +792,12 @@ const { itemCount } = useCart();
       {/* ======================================================
           MOBILE DRAWER
       ======================================================= */}
+
       {menuOpen && (
         <div className="fixed inset-0 z-[130] lg:hidden">
-          {/* Overlay */}
+
+          {/* OVERLAY */}
+
           <button
             type="button"
             className="absolute inset-0 bg-black/45 backdrop-blur-sm"
@@ -661,7 +805,8 @@ const { itemCount } = useCart();
             aria-label="Close menu"
           />
 
-          {/* Drawer */}
+          {/* DRAWER */}
+
           <aside
             className="
               animate-slide-in-right
@@ -678,27 +823,37 @@ const { itemCount } = useCart();
               shadow-2xl
             "
           >
-            {/* Drawer Header */}
+
+            {/* DRAWER HEADER */}
+
             <div className="flex items-center justify-between border-b border-gray-100 px-5 py-4">
+
               <Link
                 to="/"
                 onClick={closeMobileMenu}
                 className="flex items-center gap-2.5"
               >
+
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#ed1c24]">
+
                   <span className="font-poppins text-sm font-black text-white">
                     LD
                   </span>
+
                 </div>
 
                 <div>
+
                   <p className="font-poppins text-sm font-extrabold text-[#171717]">
                     Lahori Darbar
                   </p>
+
                   <span className="font-poppins text-[8px] font-bold uppercase tracking-[0.2em] text-[#c8922a]">
                     Premium Dining
                   </span>
+
                 </div>
+
               </Link>
 
               <button
@@ -720,17 +875,25 @@ const { itemCount } = useCart();
               >
                 <X size={20} />
               </button>
+
             </div>
 
-            {/* User */}
+            {/* USER */}
+
             <div className="border-b border-gray-100 px-5 py-5">
+
               {isAuthenticated ? (
+
                 <div className="flex items-center gap-3">
+
                   <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#fff1f1] text-lg font-black text-[#ed1c24]">
-                    {user?.name?.charAt(0)?.toUpperCase() || "U"}
+                    {user?.name
+                      ?.charAt(0)
+                      ?.toUpperCase() || "U"}
                   </div>
 
                   <div className="min-w-0">
+
                     <p className="truncate font-poppins text-sm font-bold text-[#171717]">
                       {user?.name}
                     </p>
@@ -738,13 +901,20 @@ const { itemCount } = useCart();
                     <p className="truncate font-poppins text-[10px] text-gray-400">
                       {user?.email}
                     </p>
+
                   </div>
+
                 </div>
+
               ) : (
+
                 <div className="grid grid-cols-2 gap-2.5">
-                  <Link
-                    to="/login"
-                    onClick={closeMobileMenu}
+
+                  {/* MOBILE LOGIN */}
+
+                  <button
+                    type="button"
+                    onClick={openLogin}
                     className="
                       rounded-xl
                       border
@@ -756,10 +926,15 @@ const { itemCount } = useCart();
                       text-xs
                       font-bold
                       text-gray-700
+                      transition
+                      hover:border-[#ed1c24]
+                      hover:text-[#ed1c24]
                     "
                   >
                     Login
-                  </Link>
+                  </button>
+
+                  {/* REGISTER */}
 
                   <Link
                     to="/register"
@@ -774,16 +949,22 @@ const { itemCount } = useCart();
                       text-xs
                       font-bold
                       text-white
+                      transition
+                      hover:bg-[#c91017]
                     "
                   >
                     Register
                   </Link>
+
                 </div>
               )}
+
             </div>
 
-            {/* Mobile Links */}
+            {/* MOBILE LINKS */}
+
             <nav className="flex-1 px-3 py-4">
+
               {NAV_LINKS.map((link) => (
                 <NavLink
                   key={link.path}
@@ -813,7 +994,9 @@ const { itemCount } = useCart();
                 >
                   {({ isActive }) => (
                     <>
-                      <span>{link.label}</span>
+                      <span>
+                        {link.label}
+                      </span>
 
                       <ChevronRight
                         size={16}
@@ -828,7 +1011,8 @@ const { itemCount } = useCart();
                 </NavLink>
               ))}
 
-              {/* Extra links */}
+              {/* WISHLIST */}
+
               <Link
                 to="/profile/wishlist"
                 onClick={closeMobileMenu}
@@ -847,16 +1031,23 @@ const { itemCount } = useCart();
                   hover:bg-gray-50
                 "
               >
+
                 <span className="flex items-center gap-3">
+
                   <Heart size={17} />
+
                   Wishlist
+
                 </span>
 
                 <ChevronRight
                   size={16}
                   className="text-gray-300"
                 />
+
               </Link>
+
+              {/* CART */}
 
               <Link
                 to="/cart"
@@ -876,45 +1067,66 @@ const { itemCount } = useCart();
                   hover:bg-gray-50
                 "
               >
+
                 <span className="flex items-center gap-3">
+
                   <ShoppingCart size={17} />
+
                   Cart
+
                 </span>
 
                 {itemCount > 0 && (
                   <span className="rounded-full bg-[#ed1c24] px-2 py-0.5 font-poppins text-[9px] font-bold text-white">
-                    {itemCount > 99 ? "99+" : itemCount}
+                    {itemCount > 99
+                      ? "99+"
+                      : itemCount}
                   </span>
                 )}
+
               </Link>
+
             </nav>
 
-            {/* Info */}
+            {/* INFO */}
+
             <div className="border-t border-gray-100 bg-[#fafafa] px-5 py-4">
+
               <div className="flex items-center justify-between">
+
                 <span className="flex items-center gap-1.5 font-poppins text-[10px] font-medium text-gray-500">
+
                   <Clock
                     size={12}
                     className="text-[#c8922a]"
                   />
+
                   Open Daily
+
                 </span>
 
                 <a
                   href="tel:111666111"
                   className="flex items-center gap-1.5 font-poppins text-[10px] font-medium text-gray-500"
                 >
+
                   <Phone
                     size={12}
                     className="text-[#c8922a]"
                   />
+
                   111-666-111
+
                 </a>
+
               </div>
+
             </div>
 
             {/* CTA */}
+
             <div className="space-y-2.5 border-t border-gray-100 p-5">
+
               <Link
                 to="/menu"
                 onClick={closeMobileMenu}
@@ -960,10 +1172,7 @@ const { itemCount } = useCart();
               {isAuthenticated && (
                 <button
                   type="button"
-                  onClick={() => {
-                    logout();
-                    closeMobileMenu();
-                  }}
+                  onClick={handleLogout}
                   className="
                     flex
                     w-full
@@ -984,8 +1193,121 @@ const { itemCount } = useCart();
                   Sign Out
                 </button>
               )}
+
             </div>
+
           </aside>
+        </div>
+      )}
+
+      {/* ======================================================
+          LOGIN POPUP
+      ======================================================= */}
+
+      {loginOpen && (
+  <Login
+    isOpen={loginOpen}
+    onClose={closeLogin}
+  />
+      )}
+
+      {/* ======================================================
+          SEARCH MODAL
+      ======================================================= */}
+
+      {searchOpen && (
+        <div className="fixed inset-0 z-[9998] flex items-start justify-center bg-black/50 px-4 pt-24 backdrop-blur-sm">
+
+          <div className="w-full max-w-xl rounded-2xl bg-white p-5 shadow-2xl">
+
+            <div className="mb-4 flex items-center justify-between">
+
+              <div>
+                <h2 className="font-poppins text-lg font-extrabold text-[#171717]">
+                  Search Menu
+                </h2>
+
+                <p className="mt-1 font-poppins text-xs text-gray-400">
+                  Find your favorite food.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() =>
+                  setSearchOpen(false)
+                }
+                className="flex h-9 w-9 items-center justify-center rounded-full bg-gray-100 text-gray-500 transition hover:bg-[#ed1c24] hover:text-white"
+              >
+                <X size={17} />
+              </button>
+
+            </div>
+
+            <form
+              onSubmit={handleSearch}
+              className="flex gap-2"
+            >
+
+              <div className="relative flex-1">
+
+                <Search
+                  size={17}
+                  className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400"
+                />
+
+                <input
+                  type="text"
+                  autoFocus
+                  value={searchQuery}
+                  onChange={(e) =>
+                    setSearchQuery(
+                      e.target.value
+                    )
+                  }
+                  placeholder="Search burgers, deals, drinks..."
+                  className="
+                    h-12
+                    w-full
+                    rounded-xl
+                    border
+                    border-gray-200
+                    bg-gray-50
+                    pl-10
+                    pr-4
+                    font-poppins
+                    text-sm
+                    outline-none
+                    transition
+                    focus:border-[#ed1c24]
+                    focus:bg-white
+                    focus:ring-2
+                    focus:ring-[#ed1c24]/10
+                  "
+                />
+
+              </div>
+
+              <button
+                type="submit"
+                className="
+                  rounded-xl
+                  bg-[#ed1c24]
+                  px-6
+                  font-poppins
+                  text-xs
+                  font-bold
+                  text-white
+                  transition
+                  hover:bg-[#c91017]
+                "
+              >
+                Search
+              </button>
+
+            </form>
+
+          </div>
         </div>
       )}
     </>

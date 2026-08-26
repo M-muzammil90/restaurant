@@ -1,7 +1,5 @@
-// src/components/home/PopularSection.jsx
-
+import { ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Flame } from "lucide-react";
 
 import Container from "../common/Container";
 import ProductCard from "./ProductCard";
@@ -10,70 +8,101 @@ import { popularProducts } from "../../data/homeData";
 
 const PopularSection = () => {
   return (
-    <section className="relative overflow-hidden bg-white py-12 sm:py-16 lg:py-20 font-poppins">
-      {/* ─────────────────────────────────────────────
-          Background Decorations
-      ───────────────────────────────────────────── */}
-      <div className="pointer-events-none absolute -right-32 top-20 h-72 w-72 rounded-full bg-[#ed1c24]/5 blur-3xl" />
-
-      <div className="pointer-events-none absolute -left-32 bottom-0 h-72 w-72 rounded-full bg-orange-100/50 blur-3xl" />
-
+    <section className="bg-white py-8 font-poppins sm:py-10 lg:py-12">
       <Container>
-        {/* ─────────────────────────────────────────────
-            Premium Section Header
-        ───────────────────────────────────────────── */}
-        <div className="relative z-10 mb-9 sm:mb-11">
-          <div className="flex items-end justify-between gap-6">
-            {/* Left Content */}
-            <div className="max-w-2xl">
-              {/* Eyebrow */}
-              <div className="mb-3 flex items-center gap-3">
-                <span className="h-[2px] w-7 rounded-full bg-[#ed1c24]" />
-                <span className="text-[11px] font-extrabold uppercase tracking-[0.22em] text-[#ed1c24] sm:text-xs font-poppins">
-                  Customer Favorites
-                </span>
-                <span className="h-[2px] w-7 rounded-full bg-[#ed1c24]" />
-              </div>
+        {/* =====================================================
+            SECTION HEADER
+        ===================================================== */}
 
-              {/* Heading */}
-              <div className="flex items-center gap-3">
-                <h2 className="text-3xl font-black leading-tight tracking-tight text-[#262626] sm:text-4xl lg:text-[42px] font-poppins">
-                  Popular{" "}
-                  <span className="text-[#ed1c24]">
-                    Favorites
-                  </span>
-                </h2>
+        <div className="mb-6 flex items-end justify-between gap-4 sm:mb-7">
+          {/* LEFT */}
 
-            
-            
-              </div>
+          <div>
+            {/* Eyebrow */}
 
-            
+            <div className="mb-1.5 flex items-center gap-2">
+              <span className="h-[2px] w-5 rounded-full bg-[#ed1c24]" />
+
+              <span className="text-[9px] font-bold uppercase tracking-[0.18em] text-[#ed1c24] sm:text-[10px]">
+                Customer Favorites
+              </span>
             </div>
 
-            {/* ─────────────────────────────
-                Desktop View All
-            ───────────────────────────── */}
-            <Link
-              to="/menu"
-              className="group hidden shrink-0 items-center gap-2 rounded-full border border-gray-200 bg-white px-5 py-3 text-sm font-bold text-[#262626] shadow-sm transition-all duration-300 hover:border-[#ed1c24] hover:bg-[#ed1c24] hover:text-white hover:shadow-lg hover:shadow-[#ed1c24]/20 sm:flex font-poppins"
-            >
-              View All
-              <ArrowRight
-                size={17}
-                className="transition-transform duration-300 group-hover:translate-x-1"
-              />
-            </Link>
+            {/* Heading */}
+
+            <h2 className="text-xl font-black leading-tight tracking-tight text-[#171717] sm:text-2xl lg:text-[28px]">
+              Popular{" "}
+              <span className="text-[#ed1c24]">
+                Favorites
+              </span>
+            </h2>
+
+            {/* Small underline */}
+
+            <div className="mt-2 h-[3px] w-8 rounded-full bg-[#ed1c24]" />
           </div>
 
-         
+          {/* =================================================
+              DESKTOP VIEW ALL
+          ================================================= */}
+
+          <Link
+            to="/menu"
+            className="
+              group
+              hidden
+              items-center
+              gap-1.5
+              rounded-full
+              border
+              border-gray-200
+              bg-white
+              px-4
+              py-2
+              text-[10px]
+              font-bold
+              text-[#262626]
+              transition-all
+              duration-200
+              hover:border-[#ed1c24]
+              hover:bg-[#ed1c24]
+              hover:text-white
+              sm:inline-flex
+              sm:px-4
+              sm:py-2.5
+              sm:text-xs
+            "
+          >
+            View All
+
+            <ArrowRight
+              size={14}
+              className="
+                transition-transform
+                duration-200
+                group-hover:translate-x-1
+              "
+            />
+          </Link>
         </div>
 
-        {/* ─────────────────────────────────────────────
-            Products Grid
-        ───────────────────────────────────────────── */}
+        {/* =====================================================
+            PRODUCTS
+        ===================================================== */}
+
         {popularProducts?.length > 0 ? (
-          <div className="relative z-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div
+            className="
+              grid
+              grid-cols-2
+              gap-3
+              sm:grid-cols-2
+              sm:gap-4
+              lg:grid-cols-3
+              lg:gap-5
+              xl:grid-cols-4
+            "
+          >
             {popularProducts.map((product) => (
               <ProductCard
                 key={product.id || product._id}
@@ -82,29 +111,68 @@ const PopularSection = () => {
             ))}
           </div>
         ) : (
-          /* Empty State */
-          <div className="relative z-10 rounded-2xl border border-dashed border-gray-200 bg-gray-50 px-6 py-12 text-center">
-            <p className="text-sm font-medium text-gray-500 font-poppins">
+          /* ===================================================
+             EMPTY STATE
+          =================================================== */
+
+          <div
+            className="
+              rounded-2xl
+              border
+              border-dashed
+              border-gray-200
+              bg-gray-50
+              px-5
+              py-10
+              text-center
+            "
+          >
+            <p className="text-xs font-medium text-gray-500">
               No popular products available right now.
             </p>
           </div>
         )}
 
-        {/* ─────────────────────────────────────────────
-            Mobile View All
-        ───────────────────────────────────────────── */}
-        <div className="mt-8 flex justify-center sm:hidden">
-          <Link
-            to="/menu"
-            className="group inline-flex items-center gap-2 rounded-full bg-[#ed1c24] px-6 py-3 text-sm font-bold text-white shadow-lg shadow-[#ed1c24]/20 transition-all duration-300 hover:bg-[#c9151c] font-poppins"
-          >
-            View All Menu
-            <ArrowRight
-              size={17}
-              className="transition-transform duration-300 group-hover:translate-x-1"
-            />
-          </Link>
-        </div>
+        {/* =====================================================
+            MOBILE VIEW ALL
+        ===================================================== */}
+
+        {popularProducts?.length > 0 && (
+          <div className="mt-6 flex justify-center sm:hidden">
+            <Link
+              to="/menu"
+              className="
+                group
+                inline-flex
+                items-center
+                gap-1.5
+                rounded-full
+                bg-[#ed1c24]
+                px-5
+                py-2.5
+                text-[11px]
+                font-extrabold
+                text-white
+                shadow-sm
+                transition-all
+                duration-200
+                hover:bg-[#c91017]
+                active:scale-95
+              "
+            >
+              View All Menu
+
+              <ArrowRight
+                size={14}
+                className="
+                  transition-transform
+                  duration-200
+                  group-hover:translate-x-1
+                "
+              />
+            </Link>
+          </div>
+        )}
       </Container>
     </section>
   );

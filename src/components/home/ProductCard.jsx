@@ -269,17 +269,18 @@ const { addToCart } = useCart();
                 items-center
                 gap-1
                 rounded-full
-                bg-[#fff7df]
+                bg-black
+               \
                 px-2
                 py-1
               "
             >
               <Star
                 size={11}
-                className="fill-[#f2b705] text-[#f2b705]"
+                className="fill-white text-red"
               />
 
-              <span className="text-[10px] font-extrabold text-[#9b7500]">
+              <span className="text-[10px] font-extrabold   text-white">
                 {product.rating}
               </span>
             </div>

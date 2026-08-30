@@ -61,7 +61,7 @@ export const popularProducts = [
   {
     id: "pepperoni-pizza-02",
     name: "Pepperoni Pizza",
-    category: "Pizza",
+    category: "Burgers",
     description:
       "Loaded with mozzarella cheese and premium pepperoni.",
     price: 899,
@@ -76,7 +76,7 @@ export const popularProducts = [
   {
     id: "crispy-chicken-wings-03",
     name: "Crispy Chicken Wings",
-    category: "Wings",
+    category: "Burgers",
     description:
       "Crispy golden wings tossed in our signature sauce.",
     price: 699,
